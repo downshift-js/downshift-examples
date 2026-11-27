@@ -26,7 +26,10 @@ export default function App() {
     items,
     scrollIntoView: () => {},
     onHighlightedIndexChange: ({highlightedIndex, type}) => {
-      if (type !== useSelect.stateChangeTypes.MenuMouseLeave) {
+      if (
+        highlightedIndex >= 0 &&
+        type !== useSelect.stateChangeTypes.MenuMouseLeave
+      ) {
         rowVirtualizer.scrollToIndex(highlightedIndex)
       }
     },
@@ -50,10 +53,10 @@ export default function App() {
       >
         {isOpen && (
           <>
-            <li key="total-size" style={{height: rowVirtualizer.totalSize}} />
+            <li aria-hidden="true" style={{height: rowVirtualizer.totalSize}} />
             {rowVirtualizer.virtualItems.map((virtualRow) => (
               <li
-                key={items[virtualRow.index].id}
+                key={items[virtualRow.index]}
                 {...getItemProps({
                   index: virtualRow.index,
                   item: items[virtualRow.index],
@@ -63,8 +66,7 @@ export default function App() {
                         ? 'lightgray'
                         : 'inherit',
                     fontWeight:
-                      selectedItem &&
-                      selectedItem.id === items[virtualRow.index].id
+                      selectedItem === items[virtualRow.index]
                         ? 'bold'
                         : 'normal',
                     position: 'absolute',

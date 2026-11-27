@@ -1,35 +1,123 @@
 import React from 'react'
 import {render} from 'react-dom'
 
-function App() {
+const guides = [
+  {
+    hook: 'useCombobox',
+    guide: 'use-combobox',
+    examples: [
+      ['quickstart', 'Filter a list as you type'],
+      ['basic-usage', 'Search books by title or author'],
+      ['async-search', 'Cache async search results by query'],
+      ['basic-multiple-selection', 'Toggle multiple options'],
+      ['tag-group-multiple-selection', 'Add and remove tags'],
+      ['controlling-state', 'Control the selection'],
+      ['state-reducer', 'Customize state changes'],
+      ['action-props', 'Call hook actions'],
+      ['react-virtual', 'Virtualize the list'],
+      ['iframe', 'Render inside an iframe'],
+      ['material-ui', 'Use a Material UI input'],
+      ['algolia-instantsearch', 'Search with Algolia'],
+      ['apollo-useCombobox', 'Load items with Apollo'],
+    ],
+  },
+  {
+    hook: 'useSelect',
+    guide: 'use-select',
+    examples: [
+      ['quickstart', 'Select from a list'],
+      ['basic-usage', 'Select a book by title'],
+      ['disabled-options', 'Skip unavailable options'],
+      ['outside-dismissal', 'Handle outside dismissal in a popover'],
+      ['basic-multiple-selection', 'Toggle multiple options'],
+      ['tag-group-multiple-selection', 'Add and remove tags'],
+      ['controlling-state', 'Control the selection'],
+      ['state-reducer', 'Customize state changes'],
+      ['action-props', 'Call hook actions'],
+      ['react-virtual', 'Virtualize the list'],
+      ['iframe', 'Render inside an iframe'],
+      ['material-ui', 'Use Material UI components'],
+      ['apollo', 'Load items with Apollo'],
+    ],
+  },
+  {
+    hook: 'useTagGroup',
+    guide: 'use-tag-group',
+    examples: [
+      ['quickstart', 'Navigate and remove tags'],
+      ['basic-usage', 'Remove and restore books'],
+    ],
+  },
+  {
+    hook: 'useMultipleSelection',
+    guide: 'use-multiple-selection',
+    deprecated: true,
+    examples: [
+      ['quickstart', 'Manage selected items'],
+      ['select', 'Combine with useSelect'],
+      ['combobox', 'Combine with useCombobox'],
+    ],
+  },
+]
+
+function Catalog() {
   return (
-    <div>
-      <h1>downshift examples 🏎</h1>
-      <div>
-        <p>{`
-          This is an example project of how to use downshift to build
-          enhanced input experiences (autocomplete, dropdown, etc).
-          Open a file in the examples directory within codesandbox and you should be able to view both the code and the result.
-        `}</p>
-        <p>
-          <a href="https://codesandbox.io/s/github/kentcdodds/downshift-examples?moduleview=1">
-            Open this in CodeSandbox
-          </a>{' '}
-          to play around with things. You can also use the codesandbox to
-          contribute to{' '}
-          <a href="https://github.com/kentcdodds/downshift-examples">
-            the project on GitHub
-          </a>
-          !
-        </p>
-        <p>
-          <a href="https://www.youtube.com/watch?v=3PAQbhdkTtI&list=PLV5CVI1eNcJgCrPH_e6d57KRUTiDZgs0u">
-            Learn how to contribute here
-          </a>
-        </p>
-      </div>
-    </div>
+    <main>
+      <h1>Downshift examples</h1>
+      {guides.map(({hook, guide, examples, deprecated}) => (
+        <section key={hook}>
+          <h2>
+            {hook}
+            {deprecated && ' (deprecated)'}
+          </h2>
+          <a href={`https://downshift-js.com/${guide}`}>{hook} guide</a>
+          <ul>
+            {examples.map(([slug, title]) => (
+              <li key={slug}>
+                <a href={`?example=${hook}/${slug}`}>{title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p>
+        <a href="https://github.com/downshift-js/downshift-examples/tree/master/src/downshift">
+          Browse the render-prop examples
+        </a>
+        {' · '}
+        <a href="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples">
+          Open in CodeSandbox
+        </a>
+      </p>
+    </main>
   )
 }
 
-render(<App />, document.getElementById('root'))
+const example = new URLSearchParams(window.location.search).get('example')
+const [hook, slug] = (example || '').split('/')
+const group = guides.find((group) => group.hook === hook)
+const entry =
+  group && group.examples.find(([name]) => example === `${hook}/${name}`)
+const root = document.getElementById('root')
+
+if (entry) {
+  const [, title] = entry
+  document.title = `${title} · Downshift examples`
+  render(
+    <nav aria-label="Example navigation">
+      <a href={window.location.pathname}>All examples</a>
+      {' · '}
+      <a href={`https://downshift-js.com/${group.guide}`}>{group.hook} guide</a>
+    </nav>,
+    document.getElementById('navigation'),
+  )
+  // Each file also mounts independently when opened directly in CodeSandbox.
+  import(`./hooks/${group.hook}/${slug}`).catch(() => {
+    render(
+      <p role="alert">Could not load this example. Refresh to try again.</p>,
+      root,
+    )
+  })
+} else {
+  render(<Catalog />, root)
+}

@@ -20,17 +20,11 @@ function DropdownCombobox() {
       if (!selectedItem) {
         return
       }
-      const index = selectedItems.indexOf(selectedItem)
-      if (index > 0) {
-        setSelectedItems([
-          ...selectedItems.slice(0, index),
-          ...selectedItems.slice(index + 1),
-        ])
-      } else if (index === 0) {
-        setSelectedItems([...selectedItems.slice(1)])
-      } else {
-        setSelectedItems([...selectedItems, selectedItem])
-      }
+      setSelectedItems((previous) =>
+        previous.includes(selectedItem)
+          ? previous.filter((item) => item !== selectedItem)
+          : [...previous, selectedItem],
+      )
     },
     selectedItem: null,
     stateReducer: (state, actionAndChanges) => {
@@ -47,7 +41,8 @@ function DropdownCombobox() {
         case useCombobox.stateChangeTypes.InputBlur:
           return {
             ...changes,
-            inputValue: '', // don't add the item string as input value at selection.
+            selectedItem: state.selectedItem,
+            inputValue: '',
           }
         default:
           return changes
@@ -77,27 +72,27 @@ function DropdownCombobox() {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul
+        {...getMenuProps({'aria-multiselectable': true})}
+        style={menuStyles}
+        hidden={!isOpen}
+      >
         {isOpen &&
           inputItems.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item}
               {...getItemProps({
                 item,
                 index,
                 'aria-selected': selectedItems.includes(item),
               })}
             >
-              <input
-                type="checkbox"
-                checked={selectedItems.includes(item)}
-                value={item}
-                onChange={() => null}
-              />
-              <span />
+              <span aria-hidden="true">
+                {selectedItems.includes(item) ? '✓ ' : ''}
+              </span>
               {item}
             </li>
           ))}

@@ -3,16 +3,16 @@ import {render} from 'react-dom'
 import {useTagGroup} from 'downshift'
 
 import {
-  items as elements,
   tagGroupStyle,
   tagRemoveButtonStyle,
   tagStyle,
   itemToAddStyle,
   activeTagStyle,
 } from '../../shared'
+import {books} from '../books'
 
 function TagGroup() {
-  const initialItems = elements.slice(0, 5)
+  const initialItems = books.slice(0, 5)
   const {
     addItem,
     getTagProps,
@@ -21,28 +21,24 @@ function TagGroup() {
     items,
     activeIndex,
   } = useTagGroup({initialItems})
-  const itemsToAdd = elements.filter((color) => !items.includes(color))
+  const itemsToAdd = books.filter((book) => !items.includes(book))
 
   return (
     <div>
       <div
-        {...getTagGroupProps({'aria-label': 'tag group basic example'})}
+        {...getTagGroupProps({'aria-label': 'Selected books'})}
         style={tagGroupStyle}
       >
-        {items.map((color, index) => (
+        {items.map((book, index) => (
           <span
-            key={color}
-            {...getTagProps({index, 'aria-label': color})}
+            key={book.id}
+            {...getTagProps({index, 'aria-label': book.title})}
             style={{
               ...tagStyle,
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.5')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-            onFocus={(e) => (e.currentTarget.style.backgroundColor = 'red')}
-            onBlur={(e) => (e.currentTarget.style.backgroundColor = 'green')}
           >
-            {color}
+            {book.title}
             <button
               type="button"
               {...getTagRemoveProps({index, 'aria-label': 'remove'})}
@@ -55,15 +51,14 @@ function TagGroup() {
       </div>
       <div>Add more items:</div>
       <ul>
-        {itemsToAdd.map((item) => (
-          <li key={item}>
+        {itemsToAdd.map((book) => (
+          <li key={book.id}>
             <button
-              tabIndex={0}
+              type="button"
               style={itemToAddStyle}
-              onClick={() => addItem(item)}
-              onKeyDown={({key}) => key === 'Enter' && addItem(item)}
+              onClick={() => addItem(book)}
             >
-              {item}
+              {book.title}
             </button>
           </li>
         ))}

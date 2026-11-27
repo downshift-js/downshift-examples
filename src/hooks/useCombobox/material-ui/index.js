@@ -40,10 +40,7 @@ function DropdownCombobox() {
     <div>
       <FormLabel {...getLabelProps()}>Choose an employee:</FormLabel>
       <div style={comboboxStyles}>
-        <Input
-          placeholder="Employees"
-          {...getInputProps({refKey: 'inputRef'})}
-        />
+        <Input placeholder="Employees" inputProps={getInputProps()} />
         <IconButton
           color="secondary"
           className={classes.button}

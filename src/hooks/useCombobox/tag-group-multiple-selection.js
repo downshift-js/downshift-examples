@@ -40,6 +40,7 @@ function TagGroup() {
     getItemProps,
   } = useCombobox({
     items: itemsToAdd,
+    selectedItem: null,
     inputValue,
     onInputValueChange: ({inputValue}) => {
       setInputValue(inputValue)
@@ -49,39 +50,37 @@ function TagGroup() {
         addItem(selectedItem)
       }
     },
-    stateReducer(_state, actionAndChanges) {
-      const {changes, type} = actionAndChanges
-
-      if (
-        changes.selectedItem &&
-        type !== useCombobox.stateChangeTypes.InputBlur
-      ) {
+    stateReducer(state, {changes, type}) {
+      // Moving focus to a tag closes the menu without adding the highlighted item.
+      if (type === useCombobox.stateChangeTypes.InputBlur) {
+        return {
+          ...changes,
+          selectedItem: state.selectedItem,
+          inputValue: state.inputValue,
+        }
+      }
+      if (changes.selectedItem) {
         return {...changes, inputValue: '', highlightedIndex: 0, isOpen: true}
       }
-
       return changes
     },
   })
   return (
     <div>
       <div
-        {...getTagGroupProps({'aria-label': 'tag group basic example'})}
+        {...getTagGroupProps({'aria-label': 'Selected elements'})}
         style={tagGroupStyle}
       >
-        {items.map((color, index) => (
+        {items.map((item, index) => (
           <span
-            key={color}
-            {...getTagProps({index, 'aria-label': color})}
+            key={item}
+            {...getTagProps({index, 'aria-label': item})}
             style={{
               ...tagStyle,
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.5')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-            onFocus={(e) => (e.currentTarget.style.backgroundColor = 'red')}
-            onBlur={(e) => (e.currentTarget.style.backgroundColor = 'green')}
           >
-            {color}
+            {item}
             <button
               type="button"
               {...getTagRemoveProps({index, 'aria-label': 'remove'})}
@@ -103,7 +102,7 @@ function TagGroup() {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
           itemsToAdd.map((item, index) => (
             <li
@@ -117,8 +116,6 @@ function TagGroup() {
             </li>
           ))}
       </ul>
-      {/* if you Tab from menu, focus goes on button, and it shouldn't. only happens here. */}
-      <div tabIndex="0" />
     </div>
   )
 }

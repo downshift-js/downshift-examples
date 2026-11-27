@@ -5,7 +5,7 @@ import {useCombobox} from 'downshift'
 import {items, menuStyles} from '../../shared'
 
 function getItems(search) {
-  return items.filter((n) => n.toLowerCase().includes(search))
+  return items.filter((n) => n.toLowerCase().includes(search.toLowerCase()))
 }
 
 export default function App() {
@@ -35,7 +35,10 @@ export default function App() {
     onInputValueChange: ({inputValue: newValue}) => setInputValue(newValue),
     scrollIntoView: () => {},
     onHighlightedIndexChange: ({highlightedIndex, type}) => {
-      if (type !== useCombobox.stateChangeTypes.MenuMouseLeave) {
+      if (
+        highlightedIndex >= 0 &&
+        type !== useCombobox.stateChangeTypes.MenuMouseLeave
+      ) {
         rowVirtualizer.scrollToIndex(highlightedIndex)
       }
     },
@@ -57,10 +60,10 @@ export default function App() {
       >
         {isOpen && (
           <>
-            <li key="total-size" style={{height: rowVirtualizer.totalSize}} />
+            <li aria-hidden="true" style={{height: rowVirtualizer.totalSize}} />
             {rowVirtualizer.virtualItems.map((virtualRow) => (
               <li
-                key={items[virtualRow.index].id}
+                key={items[virtualRow.index]}
                 {...getItemProps({
                   index: virtualRow.index,
                   item: items[virtualRow.index],
@@ -70,8 +73,7 @@ export default function App() {
                         ? 'lightgray'
                         : 'inherit',
                     fontWeight:
-                      selectedItem &&
-                      selectedItem.id === items[virtualRow.index].id
+                      selectedItem === items[virtualRow.index]
                         ? 'bold'
                         : 'normal',
                     position: 'absolute',
