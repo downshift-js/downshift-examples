@@ -6,7 +6,6 @@ const guides = [
     hook: 'useCombobox',
     guide: 'use-combobox',
     examples: [
-      ['quickstart', 'Filter a list as you type'],
       ['basic-usage', 'Search books by title or author'],
       ['async-search', 'Cache async search results by query'],
       ['basic-multiple-selection', 'Toggle multiple options'],
@@ -25,7 +24,6 @@ const guides = [
     hook: 'useSelect',
     guide: 'use-select',
     examples: [
-      ['quickstart', 'Select from a list'],
       ['basic-usage', 'Select a book by title'],
       ['disabled-options', 'Skip unavailable options'],
       ['outside-dismissal', 'Handle outside dismissal in a popover'],
@@ -43,17 +41,13 @@ const guides = [
   {
     hook: 'useTagGroup',
     guide: 'use-tag-group',
-    examples: [
-      ['quickstart', 'Navigate and remove tags'],
-      ['basic-usage', 'Remove and restore books'],
-    ],
+    examples: [['basic-usage', 'Remove and restore books']],
   },
   {
     hook: 'useMultipleSelection',
     guide: 'use-multiple-selection',
     deprecated: true,
     examples: [
-      ['quickstart', 'Manage selected items'],
       ['select', 'Combine with useSelect'],
       ['combobox', 'Combine with useCombobox'],
     ],

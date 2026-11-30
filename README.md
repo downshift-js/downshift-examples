@@ -4,10 +4,10 @@ Runnable React examples for [Downshift 9.5.0](https://github.com/downshift-js/do
 
 | I want to… | Start here | Guide |
 | --- | --- | --- |
-| Type to filter suggestions | [`useCombobox` quickstart](src/hooks/useCombobox/quickstart.js) | [Combobox](https://downshift-js.com/use-combobox) |
-| Pick from a list using a button | [`useSelect` quickstart](src/hooks/useSelect/quickstart.js) | [Select](https://downshift-js.com/use-select) |
-| Navigate and remove tags with the keyboard | [`useTagGroup` quickstart](src/hooks/useTagGroup/quickstart.js) | [Tag group](https://downshift-js.com/use-tag-group) |
-| Maintain a widget using the deprecated `useMultipleSelection` hook | [`useMultipleSelection` quickstart](src/hooks/useMultipleSelection/quickstart.js) | [Multiple selection](https://downshift-js.com/use-multiple-selection) |
+| Type to filter suggestions | [Search books with `useCombobox`](src/hooks/useCombobox/basic-usage.js) | [Combobox](https://downshift-js.com/use-combobox) |
+| Pick from a list using a button | [Choose a book with `useSelect`](src/hooks/useSelect/basic-usage.js) | [Select](https://downshift-js.com/use-select) |
+| Navigate and remove tags with the keyboard | [Manage tags with `useTagGroup`](src/hooks/useTagGroup/basic-usage.js) | [Tag group](https://downshift-js.com/use-tag-group) |
+| Maintain a widget using the deprecated `useMultipleSelection` hook | [Select multiple books](src/hooks/useMultipleSelection/select.js) | [Multiple selection](https://downshift-js.com/use-multiple-selection) |
 
 ## Run an example
 
@@ -19,8 +19,6 @@ npm start
 ```
 
 Open [localhost:3000](http://localhost:3000) and choose an example. Each demo has its own URL, such as [the async book search](http://localhost:3000/?example=useCombobox/async-search). You can also [open the repository in CodeSandbox](https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples). Run `npm run build` to compile the catalog and its demos.
-
-Each quickstart imports its own dependencies and mounts into `#root`. To use one in your app, copy its component and render it from your own React tree.
 
 ## Recipes
 

@@ -224,7 +224,14 @@ const selectedItemStyles = {
   borderRadius: '10px',
 }
 
-const selectedItemIconStyles = {cursor: 'pointer'}
+const selectedItemIconStyles = {
+  background: 'transparent',
+  border: 0,
+  padding: '0 0.25em',
+  color: 'inherit',
+  font: 'inherit',
+  cursor: 'pointer',
+}
 
 const comboboxStyles = {display: 'inline-block', marginLeft: '5px'}
 
