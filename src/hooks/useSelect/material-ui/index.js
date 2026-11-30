@@ -11,11 +11,12 @@ import {
   ListItemText,
 } from '@material-ui/core'
 
-import {items, useStyles} from './utils'
+import {useStyles} from './utils'
+import {MaterialUITheme} from '../../../MaterialUITheme'
+import {books, bookToString} from '../../books'
 
 function DropdownSelect() {
   const classes = useStyles()
-  const itemToString = (item) => item.primary
   const {
     isOpen,
     selectedItem,
@@ -25,39 +26,42 @@ function DropdownSelect() {
     highlightedIndex,
     getItemProps,
   } = useSelect({
-    items,
-    itemToString,
+    items: books,
+    itemToString: bookToString,
   })
   return (
     <div>
-      <FormLabel {...getLabelProps()}>Choose an employee:</FormLabel>
+      <FormLabel {...getLabelProps()}>Choose your favorite book</FormLabel>
       <Button
-        component="div"
+        type="button"
         variant="contained"
         color="secondary"
         className={classes.button}
         {...getToggleButtonProps()}
       >
-        {selectedItem ? itemToString(selectedItem) : 'Employees'}
+        {selectedItem ? bookToString(selectedItem) : 'Select a book'}
         <ExpandMoreIcon className={classes.rightIcon} />
       </Button>
-      <List className={classes.root} {...getMenuProps()}>
+      <List hidden={!isOpen} className={classes.root} {...getMenuProps()}>
         {isOpen &&
-          items.map((item, index) => {
+          books.map((item, index) => {
             return (
               <ListItem
-                key={`${item.primary}-${index}`}
+                key={item.id}
                 className={
                   index === highlightedIndex ? classes.highlighted : undefined
                 }
                 {...getItemProps({
-                  item: item,
+                  item,
                   index,
                 })}
               >
                 <ListItemText
-                  primary={item.primary}
-                  secondary={item.secondary}
+                  primary={item.title}
+                  secondary={item.author}
+                  secondaryTypographyProps={{
+                    color: index === highlightedIndex ? 'inherit' : 'textSecondary',
+                  }}
                 />
               </ListItem>
             )
@@ -67,4 +71,9 @@ function DropdownSelect() {
   )
 }
 
-render(<DropdownSelect />, document.getElementById('root'))
+render(
+  <MaterialUITheme>
+    <DropdownSelect />
+  </MaterialUITheme>,
+  document.getElementById('root'),
+)

@@ -2,7 +2,7 @@ import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {useCombobox} from 'downshift'
 import {menuStyles, comboboxStyles} from '../../shared'
-import {books, bookToString} from '../books'
+import {books, bookToString, filterBooks} from '../books'
 
 function DropdownCombobox() {
   const [inputItems, setInputItems] = useState(books)
@@ -18,14 +18,7 @@ function DropdownCombobox() {
     items: inputItems,
     itemToString: bookToString,
     onInputValueChange: ({inputValue}) => {
-      const query = inputValue.toLowerCase()
-      setInputItems(
-        books.filter(
-          (book) =>
-            book.title.toLowerCase().includes(query) ||
-            book.author.toLowerCase().includes(query),
-        ),
-      )
+      setInputItems(filterBooks(inputValue))
     },
   })
   return (

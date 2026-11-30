@@ -11,8 +11,9 @@ import {
 } from '../../shared'
 import {books} from '../books'
 
+const initialItems = books.slice(0, 5)
+
 function TagGroup() {
-  const initialItems = books.slice(0, 5)
   const {
     addItem,
     getTagProps,

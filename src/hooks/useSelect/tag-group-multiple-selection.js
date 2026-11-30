@@ -3,17 +3,17 @@ import {render} from 'react-dom'
 import {useTagGroup, useSelect} from 'downshift'
 
 import {
-  items as elements,
   tagGroupStyle,
   tagRemoveButtonStyle,
   tagStyle,
   activeTagStyle,
-  toggleElementStyles,
   menuStyles,
 } from '../../shared'
+import {books, bookToString} from '../books'
+
+const initialItems = books.slice(0, 2)
 
 function TagGroup() {
-  const initialItems = elements.slice(0, 5)
   const {
     addItem,
     getTagProps,
@@ -22,10 +22,9 @@ function TagGroup() {
     items,
     activeIndex,
   } = useTagGroup({initialItems})
-  const itemsToAdd = elements.filter((item) => !items.includes(item))
+  const itemsToAdd = books.filter((item) => !items.includes(item))
   const {
     isOpen,
-    selectedItem,
     getToggleButtonProps,
     getLabelProps,
     getMenuProps,
@@ -33,6 +32,7 @@ function TagGroup() {
     getItemProps,
   } = useSelect({
     items: itemsToAdd,
+    itemToString: bookToString,
     selectedItem: null,
     onSelectedItemChange({selectedItem}) {
       if (selectedItem) {
@@ -40,12 +40,16 @@ function TagGroup() {
       }
     },
     stateReducer(state, {changes, type}) {
-      // Moving focus to a tag closes the menu without adding the highlighted item.
       if (type === useSelect.stateChangeTypes.ToggleButtonBlur) {
         return {...changes, selectedItem: state.selectedItem}
       }
       if (changes.selectedItem) {
-        return {...changes, highlightedIndex: 0, isOpen: true}
+        const hasMoreBooks = items.length + 1 < books.length
+        return {
+          ...changes,
+          isOpen: hasMoreBooks,
+          highlightedIndex: hasMoreBooks ? 0 : -1,
+        }
       }
       return changes
     },
@@ -53,19 +57,19 @@ function TagGroup() {
   return (
     <div>
       <div
-        {...getTagGroupProps({'aria-label': 'Selected elements'})}
+        {...getTagGroupProps({'aria-label': 'Selected books'})}
         style={tagGroupStyle}
       >
         {items.map((item, index) => (
           <span
-            key={item}
-            {...getTagProps({index, 'aria-label': item})}
+            key={item.id}
+            {...getTagProps({index, 'aria-label': item.title})}
             style={{
               ...tagStyle,
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
           >
-            {item}
+            {item.title}
             <button
               type="button"
               {...getTagRemoveProps({index, 'aria-label': 'remove'})}
@@ -76,10 +80,10 @@ function TagGroup() {
           </span>
         ))}
       </div>
-      <label {...getLabelProps()}>Choose elements:</label>
-      <div style={toggleElementStyles} {...getToggleButtonProps()}>
-        {selectedItem ?? 'Elements'}
-      </div>
+      <label {...getLabelProps()}>Choose your favorite books</label>
+      <button type="button" {...getToggleButtonProps()}>
+        Select a book
+      </button>
       <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
           itemsToAdd.map((item, index) => (
@@ -87,10 +91,10 @@ function TagGroup() {
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>

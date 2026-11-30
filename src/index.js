@@ -12,7 +12,7 @@ const guides = [
       ['basic-multiple-selection', 'Toggle multiple options'],
       ['tag-group-multiple-selection', 'Add and remove tags'],
       ['controlling-state', 'Control the selection'],
-      ['state-reducer', 'Customize state changes'],
+      ['state-reducer', 'Cancel an edit with Escape'],
       ['action-props', 'Call hook actions'],
       ['react-virtual', 'Virtualize the list'],
       ['iframe', 'Render inside an iframe'],
@@ -32,7 +32,7 @@ const guides = [
       ['basic-multiple-selection', 'Toggle multiple options'],
       ['tag-group-multiple-selection', 'Add and remove tags'],
       ['controlling-state', 'Control the selection'],
-      ['state-reducer', 'Customize state changes'],
+      ['state-reducer', 'Type to select with the menu closed'],
       ['action-props', 'Call hook actions'],
       ['react-virtual', 'Virtualize the list'],
       ['iframe', 'Render inside an iframe'],
@@ -56,6 +56,22 @@ const guides = [
       ['quickstart', 'Manage selected items'],
       ['select', 'Combine with useSelect'],
       ['combobox', 'Combine with useCombobox'],
+    ],
+  },
+  {
+    hook: 'Downshift',
+    guide: 'downshift',
+    examples: [
+      [
+        'with-get-root-props',
+        'Autocomplete with getRootProps',
+        () => import('./downshift/ordered-examples/00-get-root-props-example'),
+      ],
+      [
+        'without-get-root-props',
+        'Autocomplete without getRootProps',
+        () => import('./downshift/ordered-examples/01-basic-autocomplete'),
+      ],
     ],
   },
 ]
@@ -101,7 +117,7 @@ const entry =
 const root = document.getElementById('root')
 
 if (entry) {
-  const [, title] = entry
+  const [, title, load = () => import(`./hooks/${hook}/${slug}`)] = entry
   document.title = `${title} · Downshift examples`
   render(
     <nav aria-label="Example navigation">
@@ -111,8 +127,7 @@ if (entry) {
     </nav>,
     document.getElementById('navigation'),
   )
-  // Each file also mounts independently when opened directly in CodeSandbox.
-  import(`./hooks/${group.hook}/${slug}`).catch(() => {
+  load().catch(() => {
     render(
       <p role="alert">Could not load this example. Refresh to try again.</p>,
       root,

@@ -2,7 +2,8 @@ import React from 'react'
 import {render} from 'react-dom'
 import {useSelect} from 'downshift'
 import Frame, {FrameContextConsumer} from 'react-frame-component'
-import {items, menuStyles, toggleElementStyles} from '../../shared'
+import {menuStyles} from '../../shared'
+import {books, bookToString} from '../books'
 
 function DropdownSelect({environment}) {
   const {
@@ -13,39 +14,37 @@ function DropdownSelect({environment}) {
     getMenuProps,
     highlightedIndex,
     getItemProps,
-  } = useSelect({items, environment})
+  } = useSelect({items: books, itemToString: bookToString, environment})
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
-      <div style={toggleElementStyles} {...getToggleButtonProps()}>
-        {selectedItem ?? 'Elements'}
-      </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <label {...getLabelProps()}>Choose your favorite book</label>
+      <button type="button" {...getToggleButtonProps()}>
+        {selectedItem ? selectedItem.title : 'Select a book'}
+      </button>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
-          items.map((item, index) => (
+          books.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>
-      {/* if you Tab from menu, focus goes on button, and it shouldn't. only happens here. */}
-      <div tabIndex="0" />
     </div>
   )
 }
 
 render(
-  <Frame style={{height: 300}}>
+  <Frame title="Book select" style={{height: 300}}>
     <FrameContextConsumer>
       {
         // Callback is invoked with iframe's window and document instances
-        ({document, window}) => (
+        ({window}) => (
           // Render Children
           <DropdownSelect environment={window} />
         )

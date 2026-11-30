@@ -1,18 +1,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import {useVirtual} from 'react-virtual'
+import {defaultRangeExtractor, useVirtual} from 'react-virtual'
 import {useSelect} from 'downshift'
-import {items, menuStyles, toggleElementStyles} from '../../shared'
+import {menuStyles} from '../../shared'
+import {bookToString} from '../books'
+import {virtualBooks} from '../virtualBooks'
 
 export default function App() {
   const listRef = React.useRef()
-
-  const rowVirtualizer = useVirtual({
-    size: items.length,
-    parentRef: listRef,
-    estimateSize: React.useCallback(() => 20, []),
-    overscan: 2,
-  })
 
   const {
     getItemProps,
@@ -23,29 +18,35 @@ export default function App() {
     getToggleButtonProps,
     isOpen,
   } = useSelect({
-    items,
-    scrollIntoView: () => {},
-    onHighlightedIndexChange: ({highlightedIndex, type}) => {
+    items: virtualBooks,
+    itemToString: bookToString,
+  })
+  const rowVirtualizer = useVirtual({
+    size: virtualBooks.length,
+    parentRef: listRef,
+    estimateSize: React.useCallback(() => 60, []),
+    overscan: 2,
+    rangeExtractor(range) {
+      const indexes = defaultRangeExtractor(range)
       if (
         highlightedIndex >= 0 &&
-        type !== useSelect.stateChangeTypes.MenuMouseLeave
+        highlightedIndex < range.size &&
+        !indexes.includes(highlightedIndex)
       ) {
-        rowVirtualizer.scrollToIndex(highlightedIndex)
+        return [...indexes, highlightedIndex].sort((a, b) => a - b)
       }
+      return indexes
     },
   })
 
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
-      <div
-        style={toggleElementStyles}
-        data-testid="select-toggle-button"
-        {...getToggleButtonProps()}
-      >
-        {selectedItem ?? 'Elements'}
-      </div>
+      <label {...getLabelProps()}>Choose your favorite book</label>
+      <button type="button" {...getToggleButtonProps()}>
+        {selectedItem ? selectedItem.title : 'Select a book'}
+      </button>
       <ul
+        hidden={!isOpen}
         {...getMenuProps({
           ref: listRef,
           style: menuStyles,
@@ -56,17 +57,19 @@ export default function App() {
             <li aria-hidden="true" style={{height: rowVirtualizer.totalSize}} />
             {rowVirtualizer.virtualItems.map((virtualRow) => (
               <li
-                key={items[virtualRow.index]}
+                key={virtualBooks[virtualRow.index].title}
                 {...getItemProps({
+                  'aria-posinset': virtualRow.index + 1,
+                  'aria-setsize': virtualBooks.length,
                   index: virtualRow.index,
-                  item: items[virtualRow.index],
+                  item: virtualBooks[virtualRow.index],
                   style: {
                     backgroundColor:
                       highlightedIndex === virtualRow.index
                         ? 'lightgray'
                         : 'inherit',
                     fontWeight:
-                      selectedItem === items[virtualRow.index]
+                      selectedItem === virtualBooks[virtualRow.index]
                         ? 'bold'
                         : 'normal',
                     position: 'absolute',
@@ -78,7 +81,8 @@ export default function App() {
                   },
                 })}
               >
-                {items[virtualRow.index]}
+                {virtualBooks[virtualRow.index].title} —{' '}
+                {virtualBooks[virtualRow.index].author}
               </li>
             ))}
           </>

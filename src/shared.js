@@ -193,36 +193,8 @@ async function getItemsAsync(filter, {reject}) {
 
 const itemToString = (i) => (i ? i.name : '')
 
-const items = [
-  'Neptunium',
-  'Plutonium',
-  'Americium',
-  'Curium',
-  'Berkelium',
-  'Californium',
-  'Einsteinium',
-  'Fermium',
-  'Mendelevium',
-  'Nobelium',
-  'Lawrencium',
-  'Rutherfordium',
-  'Dubnium',
-  'Seaborgium',
-  'Bohrium',
-  'Hassium',
-  'Meitnerium',
-  'Darmstadtium',
-  'Roentgenium',
-  'Copernicium',
-  'Nihonium',
-  'Flerovium',
-  'Moscovium',
-  'Livermorium',
-  'Tennessine',
-  'Oganesson',
-]
-
 const menuStyles = {
+  marginTop: 0,
   maxHeight: 150,
   maxWidth: 300,
   overflowY: 'scroll',
@@ -261,17 +233,6 @@ const comboboxWrapperStyles = {
   flexWrap: 'wrap',
 }
 
-export const toggleElementStyles = {
-  backgroundColor: 'buttonface',
-  padding: '0px 4px',
-  display: 'inline',
-  borderWidth: '1px',
-  borderStyle: 'outset',
-  borderColor: 'buttonborder',
-  verticalAlign: 'middle',
-  cursor: 'pointer',
-}
-
 export const tagGroupStyle = {
   display: 'inline-flex',
   gap: '8px',
@@ -308,6 +269,7 @@ export const SEARCH_CHARACTERS = gql`
   query Characters {
     characters {
       results {
+        id
         name
       }
     }
@@ -318,7 +280,6 @@ export const gqlUri = 'https://rickandmortyapi.com/graphql'
 
 export {
   menuMultipleStyles,
-  items,
   menuStyles,
   comboboxStyles,
   comboboxWrapperStyles,

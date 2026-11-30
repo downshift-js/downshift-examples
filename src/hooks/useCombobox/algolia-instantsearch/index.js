@@ -29,7 +29,7 @@ function RawAutoComplete({refine, hits}) {
       <div>
         <label {...getLabelProps()}>Search actors</label>
         <input {...getInputProps()} />
-        <div {...getMenuProps()}>
+        <div {...getMenuProps()} hidden={!isOpen}>
           {isOpen &&
             hits.map((item, index) => (
               <div

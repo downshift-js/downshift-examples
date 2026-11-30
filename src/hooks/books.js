@@ -18,3 +18,12 @@ export const books = [
 export function bookToString(book) {
   return book ? book.title : ''
 }
+
+export function filterBooks(inputValue, items = books) {
+  const query = inputValue.toLowerCase()
+  return items.filter(
+    (book) =>
+      book.title.toLowerCase().includes(query) ||
+      book.author.toLowerCase().includes(query),
+  )
+}

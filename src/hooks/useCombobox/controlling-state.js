@@ -1,10 +1,11 @@
 import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {useCombobox} from 'downshift'
-import {items, menuStyles, comboboxStyles} from '../../shared'
+import {menuStyles, comboboxStyles} from '../../shared'
+import {books, bookToString, filterBooks} from '../books'
 
-function DropdownCombobox({selectedItem, handleSelectedItemChange}) {
-  const [inputItems, setInputItems] = useState(items)
+function DropdownCombobox({label, selectedItem, handleSelectedItemChange}) {
+  const [inputItems, setInputItems] = useState(books)
   const {
     isOpen,
     getToggleButtonProps,
@@ -15,19 +16,20 @@ function DropdownCombobox({selectedItem, handleSelectedItemChange}) {
     getItemProps,
   } = useCombobox({
     items: inputItems,
+    itemToString: bookToString,
     selectedItem,
     onSelectedItemChange: handleSelectedItemChange,
-    onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        items.filter((item) =>
-          item.toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
+    onStateChange({type, isOpen, inputValue}) {
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        setInputItems(filterBooks(inputValue))
+      } else if (isOpen === false) {
+        setInputItems(books)
+      }
     },
   })
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
+      <label {...getLabelProps()}>{label}</label>
       <div style={comboboxStyles}>
         <input {...getInputProps()} />
         <button
@@ -38,17 +40,17 @@ function DropdownCombobox({selectedItem, handleSelectedItemChange}) {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
           inputItems.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>
@@ -63,10 +65,12 @@ function ControlledComboboxes() {
   return (
     <div>
       <DropdownCombobox
+        label="First book picker"
         selectedItem={selectedItem}
         handleSelectedItemChange={handleSelectedItemChange}
       />
       <DropdownCombobox
+        label="Second book picker"
         selectedItem={selectedItem}
         handleSelectedItemChange={handleSelectedItemChange}
       />
