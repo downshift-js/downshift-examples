@@ -1,10 +1,11 @@
 import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {useCombobox} from 'downshift'
-import {items, menuStyles, comboboxStyles} from '../../shared'
+import {menuStyles, comboboxStyles} from '../../shared'
+import {books, bookToString, filterBooks} from '../books'
 
 function DropdownCombobox() {
-  const [inputItems, setInputItems] = useState(items)
+  const [inputItems, setInputItems] = useState(books)
   const [selectedItems, setSelectedItems] = useState([])
   const {
     isOpen,
@@ -16,57 +17,42 @@ function DropdownCombobox() {
     getItemProps,
   } = useCombobox({
     items: inputItems,
+    itemToString: bookToString,
     onSelectedItemChange: ({selectedItem}) => {
       if (!selectedItem) {
         return
       }
-      const index = selectedItems.indexOf(selectedItem)
-      if (index > 0) {
-        setSelectedItems([
-          ...selectedItems.slice(0, index),
-          ...selectedItems.slice(index + 1),
-        ])
-      } else if (index === 0) {
-        setSelectedItems([...selectedItems.slice(1)])
-      } else {
-        setSelectedItems([...selectedItems, selectedItem])
-      }
+      setSelectedItems((previous) =>
+        previous.includes(selectedItem)
+          ? previous.filter((item) => item !== selectedItem)
+          : [...previous, selectedItem],
+      )
     },
     selectedItem: null,
-    stateReducer: (state, actionAndChanges) => {
-      const {changes, type} = actionAndChanges
-      switch (type) {
-        case useCombobox.stateChangeTypes.InputKeyDownEnter:
-        case useCombobox.stateChangeTypes.ItemClick:
-          return {
-            ...changes,
-            isOpen: true, // keep menu open after selection.
-            highlightedIndex: state.highlightedIndex,
-            inputValue: '', // don't add the item string as input value at selection.
-          }
-        case useCombobox.stateChangeTypes.InputBlur:
-          return {
-            ...changes,
-            inputValue: '', // don't add the item string as input value at selection.
-          }
-        default:
-          return changes
+    stateReducer(state, {changes, type}) {
+      if (type === useCombobox.stateChangeTypes.InputBlur) {
+        return {...changes, selectedItem: state.selectedItem, inputValue: ''}
       }
+      if (changes.selectedItem) {
+        return {
+          ...changes,
+          isOpen: true,
+          highlightedIndex: books.indexOf(changes.selectedItem),
+          inputValue: '',
+        }
+      }
+      return changes
     },
     onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        items.filter((item) =>
-          item.toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
+      setInputItems(filterBooks(inputValue))
     },
   })
   const placeholderText = selectedItems.length
-    ? `${selectedItems.length} elements selected`
-    : 'elements'
+    ? `${selectedItems.length} books selected`
+    : 'Select books'
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
+      <label {...getLabelProps()}>Choose your favorite books</label>
       <div style={comboboxStyles}>
         <input placeholder={placeholderText} {...getInputProps()} />
         <button
@@ -77,28 +63,28 @@ function DropdownCombobox() {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul
+        {...getMenuProps({'aria-multiselectable': true})}
+        style={menuStyles}
+        hidden={!isOpen}
+      >
         {isOpen &&
           inputItems.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({
                 item,
                 index,
                 'aria-selected': selectedItems.includes(item),
               })}
             >
-              <input
-                type="checkbox"
-                checked={selectedItems.includes(item)}
-                value={item}
-                onChange={() => null}
-              />
-              <span />
-              {item}
+              <span aria-hidden="true">
+                {selectedItems.includes(item) ? '✓ ' : ''}
+              </span>
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>

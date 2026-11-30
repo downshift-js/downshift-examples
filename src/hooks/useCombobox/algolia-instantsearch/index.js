@@ -10,6 +10,7 @@ import {useCombobox} from 'downshift'
 
 function RawAutoComplete({refine, hits}) {
   const {
+    getLabelProps,
     getInputProps,
     getItemProps,
     getMenuProps,
@@ -18,26 +19,31 @@ function RawAutoComplete({refine, hits}) {
     isOpen,
   } = useCombobox({
     items: hits,
-    itemToString: (item) => item.name,
+    itemToString: (item) => (item ? item.name : ''),
+    itemToKey: (item) => (item ? item.objectID : null),
     onInputValueChange: ({inputValue}) => refine(inputValue),
-    onChange: (item) => alert(JSON.stringify(item)),
   })
 
   return (
     <div>
       <div>
+        <label {...getLabelProps()}>Search actors</label>
         <input {...getInputProps()} />
-        <div {...getMenuProps()}>
+        <div {...getMenuProps()} hidden={!isOpen}>
           {isOpen &&
             hits.map((item, index) => (
               <div
                 key={item.objectID}
                 {...getItemProps({
+                  item,
                   index,
                   style: {
                     backgroundColor:
                       highlightedIndex === index ? 'gray' : 'white',
-                    fontWeight: selectedItem === item ? 'bold' : 'normal',
+                    fontWeight:
+                      selectedItem && selectedItem.objectID === item.objectID
+                        ? 'bold'
+                        : 'normal',
                   },
                 })}
               >
@@ -61,7 +67,7 @@ function Example() {
   return (
     <InstantSearch indexName="actors" searchClient={searchClient}>
       Algolia{' '}
-      <a href="https://community.algolia.com/react-instantsearch/">
+      <a href="https://www.algolia.com/doc/guides/building-search-ui/what-is-instantsearch/react/">
         React InstantSearch
       </a>{' '}
       example

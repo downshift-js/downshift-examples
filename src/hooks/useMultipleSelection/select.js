@@ -2,18 +2,13 @@ import React from 'react'
 import {render} from 'react-dom'
 import {useSelect, useMultipleSelection} from 'downshift'
 import {
-  items as elements,
   menuMultipleStyles,
   selectedItemStyles,
   selectedItemIconStyles,
-  toggleElementStyles,
 } from '../../shared'
+import {books, bookToString} from '../books'
 
-const initialSelectedItems = [elements[0], elements[1]]
-
-function getFilteredItems(selectedItems) {
-  return elements.filter((element) => !selectedItems.includes(element))
-}
+const initialSelectedItems = books.slice(0, 2)
 
 function DropdownMultipleSelect() {
   const {
@@ -23,10 +18,9 @@ function DropdownMultipleSelect() {
     removeSelectedItem,
     selectedItems,
   } = useMultipleSelection({initialSelectedItems})
-  const items = getFilteredItems(selectedItems)
+  const items = books.filter((book) => !selectedItems.includes(book))
   const {
     isOpen,
-    selectedItem,
     getToggleButtonProps,
     getLabelProps,
     getMenuProps,
@@ -34,71 +28,67 @@ function DropdownMultipleSelect() {
     getItemProps,
   } = useSelect({
     selectedItem: null,
-    defaultHighlightedIndex: 0, // after selection, highlight the first item.
     items,
-    stateReducer: (state, actionAndChanges) => {
-      const {changes, type} = actionAndChanges
-      switch (type) {
-        case useSelect.stateChangeTypes.ToggleButtonKeyDownEnter:
-        case useSelect.stateChangeTypes.ToggleButtonKeyDownSpaceButton:
-        case useSelect.stateChangeTypes.ItemClick:
-          return {
-            ...changes,
-            isOpen: true, // keep the menu open after selection.
-          }
-        default:
-          return changes
-      }
+    onSelectedItemChange({selectedItem}) {
+      if (selectedItem) addSelectedItem(selectedItem)
     },
-    onStateChange: ({type, selectedItem: newSelectedItem}) => {
-      switch (type) {
-        case useSelect.stateChangeTypes.ToggleButtonKeyDownEnter:
-        case useSelect.stateChangeTypes.ToggleButtonKeyDownSpaceButton:
-        case useSelect.stateChangeTypes.ItemClick:
-          if (newSelectedItem) {
-            addSelectedItem(newSelectedItem)
-          }
-          break
-        default:
-          break
+    itemToString: bookToString,
+    stateReducer(state, {changes, type}) {
+      if (type === useSelect.stateChangeTypes.ToggleButtonBlur) {
+        return {...changes, selectedItem: state.selectedItem}
       }
+      if (changes.selectedItem) {
+        const hasMoreBooks = selectedItems.length + 1 < books.length
+        return {
+          ...changes,
+          isOpen: hasMoreBooks,
+          highlightedIndex: hasMoreBooks ? 0 : -1,
+        }
+      }
+      return changes
     },
   })
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
+      <label {...getLabelProps()}>Choose your favorite book</label>
       {selectedItems.map((selectedItem, index) => (
         <span
           style={selectedItemStyles}
-          key={`selected-item-${index}`}
+          key={selectedItem.id}
           {...getSelectedItemProps({selectedItem, index})}
         >
-          {selectedItem}
-          <span
+          {selectedItem.title}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={`Remove ${selectedItem.title}`}
             style={selectedItemIconStyles}
-            onClick={() => removeSelectedItem(selectedItem)}
+            onClick={(event) => {
+              event.stopPropagation()
+              removeSelectedItem(selectedItem)
+            }}
           >
             &#10005;
-          </span>
+          </button>
         </span>
       ))}
-      <div
-        style={toggleElementStyles}
+      <button
+        type="button"
         {...getToggleButtonProps(getDropdownProps({preventKeyAction: isOpen}))}
       >
-        {selectedItem ?? 'Elements'}
-      </div>
-      <ul {...getMenuProps()} style={menuMultipleStyles}>
+        Select a book
+      </button>
+      <ul {...getMenuProps()} style={menuMultipleStyles} hidden={!isOpen}>
         {isOpen &&
           items.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React from 'react'
 import {render} from 'react-dom'
 import {
   ApolloProvider,
@@ -7,12 +7,7 @@ import {
   useQuery,
 } from '@apollo/client'
 import {useSelect} from 'downshift'
-import {
-  toggleElementStyles,
-  menuStyles,
-  SEARCH_CHARACTERS,
-  gqlUri,
-} from '../../shared'
+import {menuStyles, SEARCH_CHARACTERS, gqlUri} from '../../shared'
 
 const client = new ApolloClient({
   uri: gqlUri,
@@ -29,14 +24,9 @@ function ApolloUseSelectExample() {
 
 function ApolloUseSelect() {
   const {loading, error, data} = useQuery(SEARCH_CHARACTERS)
-  const [items, setItems] = useState([])
-
-  useEffect(() => {
-    if (data) {
-      const {characters} = data
-      setItems(characters.results)
-    }
-  }, [data])
+  const items = (data?.characters?.results || []).filter(
+    (item) => item?.id != null && item.name,
+  )
 
   const itemToString = (item) => (item ? item.name : '')
 
@@ -51,37 +41,33 @@ function ApolloUseSelect() {
   } = useSelect({
     items,
     itemToString,
+    itemToKey: (item) => (item ? item.id : null),
   })
-
-  if (error) return `Error! ${error.message}`
 
   return (
     <div>
       <label {...getLabelProps()}>Characters</label>
-      <div style={toggleElementStyles} {...getToggleButtonProps()}>
-        {selectedItem ? itemToString(selectedItem) : 'Elements'}
-      </div>
-      <ul style={menuStyles} {...getMenuProps()}>
-        {isOpen && loading ? (
-          <li>...Loading</li>
-        ) : (
-          isOpen &&
-          items.map(({name: item}, index) => (
+      <button type="button" {...getToggleButtonProps()}>
+        {selectedItem ? itemToString(selectedItem) : 'Select a character'}
+      </button>
+      <p role="status">{error ? error.message : loading ? 'Loading…' : ''}</p>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
+        {isOpen &&
+          items.map((item, index) => (
             <li
               style={{
                 backgroundColor: highlightedIndex === index ? 'gray' : 'white',
-                fontWeight: selectedItem === item ? 'bold' : 'normal',
+                fontWeight: selectedItem?.id === item.id ? 'bold' : 'normal',
               }}
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({
                 item,
                 index,
               })}
             >
-              {item}
+              {item.name}
             </li>
-          ))
-        )}
+          ))}
       </ul>
     </div>
   )

@@ -1,22 +1,21 @@
 import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {useSelect} from 'downshift'
-import {items, menuStyles, toggleElementStyles} from '../../shared'
+import {menuStyles} from '../../shared'
+import {books, bookToString} from '../books'
 
-function stateReducer(state, actionAndChanges) {
-  const {changes, type} = actionAndChanges
-  switch (type) {
-    case useSelect.stateChangeTypes.ToggleButtonKeyDownEnter:
-    case useSelect.stateChangeTypes.ToggleButtonKeyDownSpaceButton:
-    case useSelect.stateChangeTypes.ItemClick:
-      return {
-        ...changes,
-        isOpen: true, // keep menu open after selection.
-        highlightedIndex: state.highlightedIndex,
-      }
-    default:
-      return changes
+function stateReducer(state, {changes, type}) {
+  if (type === useSelect.stateChangeTypes.ToggleButtonBlur) {
+    return {...changes, selectedItem: state.selectedItem}
   }
+  if (changes.selectedItem) {
+    return {
+      ...changes,
+      isOpen: true,
+      highlightedIndex: books.indexOf(changes.selectedItem),
+    }
+  }
+  return changes
 }
 function DropdownSelect() {
   const [selectedItems, setSelectedItems] = useState([])
@@ -28,57 +27,52 @@ function DropdownSelect() {
     highlightedIndex,
     getItemProps,
   } = useSelect({
-    items,
+    items: books,
+    itemToString: bookToString,
     stateReducer,
     selectedItem: null,
     onSelectedItemChange: ({selectedItem}) => {
       if (!selectedItem) {
         return
       }
-      const index = selectedItems.indexOf(selectedItem)
-      if (index > 0) {
-        setSelectedItems([
-          ...selectedItems.slice(0, index),
-          ...selectedItems.slice(index + 1),
-        ])
-      } else if (index === 0) {
-        setSelectedItems([...selectedItems.slice(1)])
-      } else {
-        setSelectedItems([...selectedItems, selectedItem])
-      }
+      setSelectedItems((previous) =>
+        previous.includes(selectedItem)
+          ? previous.filter((item) => item !== selectedItem)
+          : [...previous, selectedItem],
+      )
     },
   })
   const buttonText = selectedItems.length
-    ? `${selectedItems.length} elements selected`
-    : 'Elements'
+    ? `${selectedItems.length} books selected`
+    : 'Select books'
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
-      <div style={toggleElementStyles} {...getToggleButtonProps()}>
+      <label {...getLabelProps()}>Choose your favorite books</label>
+      <button type="button" {...getToggleButtonProps()}>
         {buttonText}
-      </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      </button>
+      <ul
+        {...getMenuProps({'aria-multiselectable': true})}
+        style={menuStyles}
+        hidden={!isOpen}
+      >
         {isOpen &&
-          items.map((item, index) => (
+          books.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({
                 item,
                 index,
                 'aria-selected': selectedItems.includes(item),
               })}
             >
-              <input
-                type="checkbox"
-                checked={selectedItems.includes(item)}
-                value={item}
-                onChange={() => null}
-              />
-              <span />
-              {item}
+              <span aria-hidden="true">
+                {selectedItems.includes(item) ? '✓ ' : ''}
+              </span>
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>

@@ -3,7 +3,6 @@ import {render} from 'react-dom'
 import {useTagGroup, useCombobox} from 'downshift'
 
 import {
-  items as elements,
   tagGroupStyle,
   tagRemoveButtonStyle,
   tagStyle,
@@ -11,10 +10,11 @@ import {
   comboboxStyles,
   menuStyles,
 } from '../../shared'
+import {books, bookToString, filterBooks} from '../books'
+
+const initialItems = books.slice(0, 2)
 
 function TagGroup() {
-  const initialItems = elements.slice(0, 5)
-
   const [inputValue, setInputValue] = React.useState('')
   const {
     addItem,
@@ -24,11 +24,8 @@ function TagGroup() {
     items,
     activeIndex,
   } = useTagGroup({initialItems})
-  const itemsToAdd = elements.filter(
-    (item) =>
-      !items.includes(item) &&
-      (inputValue === '' ||
-        item.toLowerCase().startsWith(inputValue.toLowerCase())),
+  const itemsToAdd = filterBooks(inputValue).filter(
+    (book) => !items.includes(book),
   )
   const {
     isOpen,
@@ -40,6 +37,8 @@ function TagGroup() {
     getItemProps,
   } = useCombobox({
     items: itemsToAdd,
+    itemToString: bookToString,
+    selectedItem: null,
     inputValue,
     onInputValueChange: ({inputValue}) => {
       setInputValue(inputValue)
@@ -49,39 +48,42 @@ function TagGroup() {
         addItem(selectedItem)
       }
     },
-    stateReducer(_state, actionAndChanges) {
-      const {changes, type} = actionAndChanges
-
-      if (
-        changes.selectedItem &&
-        type !== useCombobox.stateChangeTypes.InputBlur
-      ) {
-        return {...changes, inputValue: '', highlightedIndex: 0, isOpen: true}
+    stateReducer(state, {changes, type}) {
+      if (type === useCombobox.stateChangeTypes.InputBlur) {
+        return {
+          ...changes,
+          selectedItem: state.selectedItem,
+          inputValue: state.inputValue,
+        }
       }
-
+      if (changes.selectedItem) {
+        const hasMoreBooks = items.length + 1 < books.length
+        return {
+          ...changes,
+          inputValue: '',
+          isOpen: hasMoreBooks,
+          highlightedIndex: hasMoreBooks ? 0 : -1,
+        }
+      }
       return changes
     },
   })
   return (
     <div>
       <div
-        {...getTagGroupProps({'aria-label': 'tag group basic example'})}
+        {...getTagGroupProps({'aria-label': 'Selected books'})}
         style={tagGroupStyle}
       >
-        {items.map((color, index) => (
+        {items.map((item, index) => (
           <span
-            key={color}
-            {...getTagProps({index, 'aria-label': color})}
+            key={item.id}
+            {...getTagProps({index, 'aria-label': item.title})}
             style={{
               ...tagStyle,
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.5')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-            onFocus={(e) => (e.currentTarget.style.backgroundColor = 'red')}
-            onBlur={(e) => (e.currentTarget.style.backgroundColor = 'green')}
           >
-            {color}
+            {item.title}
             <button
               type="button"
               {...getTagRemoveProps({index, 'aria-label': 'remove'})}
@@ -92,7 +94,7 @@ function TagGroup() {
           </span>
         ))}
       </div>
-      <label {...getLabelProps()}>Choose an element:</label>
+      <label {...getLabelProps()}>Choose your favorite book</label>
       <div style={comboboxStyles}>
         <input {...getInputProps()} />
         <button
@@ -103,22 +105,20 @@ function TagGroup() {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
           itemsToAdd.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>
-      {/* if you Tab from menu, focus goes on button, and it shouldn't. only happens here. */}
-      <div tabIndex="0" />
     </div>
   )
 }

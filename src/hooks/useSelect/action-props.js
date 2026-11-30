@@ -1,7 +1,8 @@
 import React from 'react'
 import {render} from 'react-dom'
 import {useSelect} from 'downshift'
-import {items, menuStyles, toggleElementStyles} from '../../shared'
+import {menuStyles} from '../../shared'
+import {books, bookToString} from '../books'
 
 function DropdownSelect() {
   const {
@@ -13,45 +14,47 @@ function DropdownSelect() {
     highlightedIndex,
     getItemProps,
     openMenu,
-    reset,
-  } = useSelect({items})
+    closeMenu,
+    selectItem,
+  } = useSelect({items: books, itemToString: bookToString})
   return (
-    <div>
-      <label {...getLabelProps()}>Choose an element:</label>
-      <div
-        style={toggleElementStyles}
+    <div
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') closeMenu()
+      }}
+    >
+      <label {...getLabelProps()}>Choose your favorite book</label>
+      <button
+        type="button"
         {...getToggleButtonProps({
-          onMouseEnter: () => {
-            openMenu()
+          onPointerEnter(event) {
+            if (event.pointerType === 'mouse') openMenu()
           },
         })}
       >
-        {selectedItem ?? 'Elements'}
-      </div>
+        {selectedItem ? selectedItem.title : 'Select a book'}
+      </button>
       <button
         type="button"
-        tabIndex={-1}
-        onClick={reset}
+        onClick={() => selectItem(null)}
         aria-label="clear selection"
       >
         &#215;
       </button>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
-          items.map((item, index) => (
+          books.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>
-      {/* if you Tab from menu, focus goes on button, and it shouldn't. only happens here. */}
-      <div tabIndex="0" />
     </div>
   )
 }

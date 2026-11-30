@@ -3,17 +3,17 @@ import {render} from 'react-dom'
 import {useTagGroup, useSelect} from 'downshift'
 
 import {
-  items as elements,
   tagGroupStyle,
   tagRemoveButtonStyle,
   tagStyle,
   activeTagStyle,
-  toggleElementStyles,
   menuStyles,
 } from '../../shared'
+import {books, bookToString} from '../books'
+
+const initialItems = books.slice(0, 2)
 
 function TagGroup() {
-  const initialItems = elements.slice(0, 5)
   const {
     addItem,
     getTagProps,
@@ -22,10 +22,9 @@ function TagGroup() {
     items,
     activeIndex,
   } = useTagGroup({initialItems})
-  const itemsToAdd = elements.filter((color) => !items.includes(color))
+  const itemsToAdd = books.filter((item) => !items.includes(item))
   const {
     isOpen,
-    selectedItem,
     getToggleButtonProps,
     getLabelProps,
     getMenuProps,
@@ -33,45 +32,44 @@ function TagGroup() {
     getItemProps,
   } = useSelect({
     items: itemsToAdd,
+    itemToString: bookToString,
     selectedItem: null,
     onSelectedItemChange({selectedItem}) {
       if (selectedItem) {
         addItem(selectedItem)
       }
     },
-    stateReducer(_state, actionAndChanges) {
-      const {changes, type} = actionAndChanges
-
-      if (
-        changes.selectedItem &&
-        type !== useSelect.stateChangeTypes.ToggleButtonBlur
-      ) {
-        return {...changes, inputValue: '', highlightedIndex: 0, isOpen: true}
+    stateReducer(state, {changes, type}) {
+      if (type === useSelect.stateChangeTypes.ToggleButtonBlur) {
+        return {...changes, selectedItem: state.selectedItem}
       }
-
+      if (changes.selectedItem) {
+        const hasMoreBooks = items.length + 1 < books.length
+        return {
+          ...changes,
+          isOpen: hasMoreBooks,
+          highlightedIndex: hasMoreBooks ? 0 : -1,
+        }
+      }
       return changes
     },
   })
   return (
     <div>
       <div
-        {...getTagGroupProps({'aria-label': 'tag group basic example'})}
+        {...getTagGroupProps({'aria-label': 'Selected books'})}
         style={tagGroupStyle}
       >
-        {items.map((color, index) => (
+        {items.map((item, index) => (
           <span
-            key={color}
-            {...getTagProps({index, 'aria-label': color})}
+            key={item.id}
+            {...getTagProps({index, 'aria-label': item.title})}
             style={{
               ...tagStyle,
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.5')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-            onFocus={(e) => (e.currentTarget.style.backgroundColor = 'red')}
-            onBlur={(e) => (e.currentTarget.style.backgroundColor = 'green')}
           >
-            {color}
+            {item.title}
             <button
               type="button"
               {...getTagRemoveProps({index, 'aria-label': 'remove'})}
@@ -82,26 +80,24 @@ function TagGroup() {
           </span>
         ))}
       </div>
-      <label {...getLabelProps()}>Choose elements:</label>
-      <div style={toggleElementStyles} {...getToggleButtonProps()}>
-        {selectedItem ?? 'Elements'}
-      </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <label {...getLabelProps()}>Choose your favorite books</label>
+      <button type="button" {...getToggleButtonProps()}>
+        Select a book
+      </button>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
           itemsToAdd.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>
-      {/* if you Tab from menu, focus goes on button, and it shouldn't. only happens here. */}
-      <div tabIndex="0" />
     </div>
   )
 }

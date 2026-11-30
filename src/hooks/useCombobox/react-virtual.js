@@ -1,55 +1,64 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import {useVirtual} from 'react-virtual'
+import {defaultRangeExtractor, useVirtual} from 'react-virtual'
 import {useCombobox} from 'downshift'
-import {items, menuStyles} from '../../shared'
-
-function getItems(search) {
-  return items.filter((n) => n.toLowerCase().includes(search))
-}
+import {comboboxStyles, menuStyles} from '../../shared'
+import {bookToString, filterBooks} from '../books'
+import {virtualBooks} from '../virtualBooks'
 
 export default function App() {
-  const [inputValue, setInputValue] = React.useState('')
-  const items = getItems(inputValue)
-
+  const [items, setItems] = React.useState(virtualBooks)
   const listRef = React.useRef()
-
-  const rowVirtualizer = useVirtual({
-    size: items.length,
-    parentRef: listRef,
-    estimateSize: React.useCallback(() => 20, []),
-    overscan: 2,
-  })
 
   const {
     getInputProps,
     getItemProps,
     getLabelProps,
     getMenuProps,
+    getToggleButtonProps,
     highlightedIndex,
     selectedItem,
     isOpen,
   } = useCombobox({
     items,
-    inputValue,
-    onInputValueChange: ({inputValue: newValue}) => setInputValue(newValue),
-    scrollIntoView: () => {},
-    onHighlightedIndexChange: ({highlightedIndex, type}) => {
-      if (type !== useCombobox.stateChangeTypes.MenuMouseLeave) {
-        rowVirtualizer.scrollToIndex(highlightedIndex)
+    onInputValueChange({inputValue}) {
+      setItems(filterBooks(inputValue, virtualBooks))
+    },
+    itemToString: bookToString,
+  })
+  const rowVirtualizer = useVirtual({
+    size: items.length,
+    parentRef: listRef,
+    estimateSize: React.useCallback(() => 60, []),
+    overscan: 2,
+    rangeExtractor(range) {
+      const indexes = defaultRangeExtractor(range)
+      if (
+        highlightedIndex >= 0 &&
+        highlightedIndex < range.size &&
+        !indexes.includes(highlightedIndex)
+      ) {
+        return [...indexes, highlightedIndex].sort((a, b) => a - b)
       }
+      return indexes
     },
   })
 
   return (
     <div>
-      <div>
-        <label {...getLabelProps()}>Choose an element:</label>
-        <div>
-          <input {...getInputProps({type: 'text'})} />
-        </div>
+      <label {...getLabelProps()}>Choose your favorite book</label>
+      <div style={comboboxStyles}>
+        <input {...getInputProps()} />
+        <button
+          type="button"
+          aria-label="toggle menu"
+          {...getToggleButtonProps()}
+        >
+          {isOpen ? '↑' : '↓'}
+        </button>
       </div>
       <ul
+        hidden={!isOpen}
         {...getMenuProps({
           ref: listRef,
           style: menuStyles,
@@ -57,11 +66,13 @@ export default function App() {
       >
         {isOpen && (
           <>
-            <li key="total-size" style={{height: rowVirtualizer.totalSize}} />
+            <li aria-hidden="true" style={{height: rowVirtualizer.totalSize}} />
             {rowVirtualizer.virtualItems.map((virtualRow) => (
               <li
-                key={items[virtualRow.index].id}
+                key={items[virtualRow.index].title}
                 {...getItemProps({
+                  'aria-posinset': virtualRow.index + 1,
+                  'aria-setsize': items.length,
                   index: virtualRow.index,
                   item: items[virtualRow.index],
                   style: {
@@ -70,8 +81,7 @@ export default function App() {
                         ? 'lightgray'
                         : 'inherit',
                     fontWeight:
-                      selectedItem &&
-                      selectedItem.id === items[virtualRow.index].id
+                      selectedItem === items[virtualRow.index]
                         ? 'bold'
                         : 'normal',
                     position: 'absolute',
@@ -83,7 +93,8 @@ export default function App() {
                   },
                 })}
               >
-                {items[virtualRow.index]}
+                {items[virtualRow.index].title} —{' '}
+                {items[virtualRow.index].author}
               </li>
             ))}
           </>

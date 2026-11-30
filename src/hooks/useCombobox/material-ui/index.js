@@ -11,12 +11,13 @@ import {
 } from '@material-ui/core'
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore'
 
-import {items, useStyles, comboboxStyles} from './utils'
+import {useStyles, comboboxStyles} from './utils'
+import {MaterialUITheme} from '../../../MaterialUITheme'
+import {books, bookToString, filterBooks} from '../../books'
 
 function DropdownCombobox() {
   const classes = useStyles()
-  const itemToString = (item) => (item ? item.primary : '')
-  const [inputItems, setInputItems] = React.useState(items)
+  const [inputItems, setInputItems] = React.useState(books)
   const {
     isOpen,
     getToggleButtonProps,
@@ -27,24 +28,22 @@ function DropdownCombobox() {
     getInputProps,
   } = useCombobox({
     items: inputItems,
-    itemToString,
+    itemToString: bookToString,
     onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        items.filter((item) =>
-          itemToString(item).toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
+      setInputItems(filterBooks(inputValue))
     },
   })
   return (
     <div>
-      <FormLabel {...getLabelProps()}>Choose an employee:</FormLabel>
+      <FormLabel {...getLabelProps()}>Choose your favorite book</FormLabel>
       <div style={comboboxStyles}>
         <Input
-          placeholder="Employees"
-          {...getInputProps({refKey: 'inputRef'})}
+          placeholder="Select a book"
+          color="secondary"
+          inputProps={getInputProps()}
         />
         <IconButton
+          aria-label="toggle menu"
           color="secondary"
           className={classes.button}
           {...getToggleButtonProps()}
@@ -52,12 +51,12 @@ function DropdownCombobox() {
           <ExpandMoreIcon className={classes.rightIcon} />
         </IconButton>
       </div>
-      <List className={classes.root} {...getMenuProps()}>
+      <List hidden={!isOpen} className={classes.root} {...getMenuProps()}>
         {isOpen &&
           inputItems.map((item, index) => {
             return (
               <ListItem
-                key={`${item.primary}-${index}`}
+                key={item.id}
                 className={
                   index === highlightedIndex ? classes.highlighted : undefined
                 }
@@ -67,8 +66,11 @@ function DropdownCombobox() {
                 })}
               >
                 <ListItemText
-                  primary={item.primary}
-                  secondary={item.secondary}
+                  primary={item.title}
+                  secondary={item.author}
+                  secondaryTypographyProps={{
+                    color: index === highlightedIndex ? 'inherit' : 'textSecondary',
+                  }}
                 />
               </ListItem>
             )
@@ -78,4 +80,9 @@ function DropdownCombobox() {
   )
 }
 
-render(<DropdownCombobox />, document.getElementById('root'))
+render(
+  <MaterialUITheme>
+    <DropdownCombobox />
+  </MaterialUITheme>,
+  document.getElementById('root'),
+)

@@ -3,21 +3,10 @@ import {render} from 'react-dom'
 import Downshift from 'downshift'
 import {menuStyles, comboboxStyles} from '../../shared'
 
-const items = [
-  {value: 'apple'},
-  {value: 'pear'},
-  {value: 'orange'},
-  {value: 'grape'},
-  {value: 'banana'},
-]
+import {bookToString, filterBooks} from '../../hooks/books'
 
 render(
-  <Downshift
-    onChange={(selection) =>
-      alert(selection ? `You selected ${selection.value}` : 'Selection Cleared')
-    }
-    itemToString={(item) => (item ? item.value : '')}
-  >
+  <Downshift itemToString={bookToString}>
     {({
       getInputProps,
       getItemProps,
@@ -31,36 +20,38 @@ render(
       getRootProps,
     }) => (
       <div>
-        <label {...getLabelProps()}>Enter a fruit:</label>
+        <label {...getLabelProps()}>Favorite book</label>
         <div
           style={comboboxStyles}
           {...getRootProps({}, {suppressRefError: true})}
         >
           <input {...getInputProps()} />
-          <button {...getToggleButtonProps()} aria-label={'toggle menu'}>
+          <button
+            type="button"
+            {...getToggleButtonProps()}
+            aria-label={'toggle menu'}
+          >
             &#8595;
           </button>
         </div>
-        <ul {...getMenuProps()} style={menuStyles}>
+        <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
           {isOpen
-            ? items
-                .filter((item) => !inputValue || item.value.includes(inputValue))
-                .map((item, index) => (
-                  <li
-                    {...getItemProps({
-                      key: item.value,
-                      index,
-                      item,
-                      style: {
-                        backgroundColor:
-                          highlightedIndex === index ? 'lightgray' : 'white',
-                        fontWeight: selectedItem === item ? 'bold' : 'normal',
-                      },
-                    })}
-                  >
-                    {item.value}
-                  </li>
-                ))
+            ? filterBooks(inputValue || '').map((item, index) => (
+                <li
+                  key={item.id}
+                  {...getItemProps({
+                    index,
+                    item,
+                    style: {
+                      backgroundColor:
+                        highlightedIndex === index ? 'lightgray' : 'white',
+                      fontWeight: selectedItem === item ? 'bold' : 'normal',
+                    },
+                  })}
+                >
+                  {item.title} — {item.author}
+                </li>
+              ))
             : null}
         </ul>
       </div>

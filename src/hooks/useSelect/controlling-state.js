@@ -1,9 +1,10 @@
 import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {useSelect} from 'downshift'
-import {items, menuStyles, toggleElementStyles} from '../../shared'
+import {menuStyles} from '../../shared'
+import {books, bookToString} from '../books'
 
-function DropdownSelect({selectedItem, handleSelectedItemChange}) {
+function DropdownSelect({label, selectedItem, handleSelectedItemChange}) {
   const {
     isOpen,
     getToggleButtonProps,
@@ -12,27 +13,28 @@ function DropdownSelect({selectedItem, handleSelectedItemChange}) {
     highlightedIndex,
     getItemProps,
   } = useSelect({
-    items,
+    items: books,
+    itemToString: bookToString,
     selectedItem,
     onSelectedItemChange: handleSelectedItemChange,
   })
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
-      <div style={toggleElementStyles} {...getToggleButtonProps()}>
-        {selectedItem ?? 'Elements'}
-      </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <label {...getLabelProps()}>{label}</label>
+      <button type="button" {...getToggleButtonProps()}>
+        {selectedItem ? selectedItem.title : 'Select a book'}
+      </button>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
-          items.map((item, index) => (
+          books.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>
@@ -47,10 +49,12 @@ function ControlledComboboxes() {
   return (
     <div>
       <DropdownSelect
+        label="First book picker"
         selectedItem={selectedItem}
         handleSelectedItemChange={handleSelectedItemChange}
       />
       <DropdownSelect
+        label="Second book picker"
         selectedItem={selectedItem}
         handleSelectedItemChange={handleSelectedItemChange}
       />

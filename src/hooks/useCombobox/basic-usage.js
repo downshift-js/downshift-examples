@@ -1,10 +1,11 @@
 import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {useCombobox} from 'downshift'
-import {items, menuStyles, comboboxStyles} from '../../shared'
+import {menuStyles, comboboxStyles} from '../../shared'
+import {books, bookToString, filterBooks} from '../books'
 
 function DropdownCombobox() {
-  const [inputItems, setInputItems] = useState(items)
+  const [inputItems, setInputItems] = useState(books)
   const {
     isOpen,
     getToggleButtonProps,
@@ -15,17 +16,14 @@ function DropdownCombobox() {
     getItemProps,
   } = useCombobox({
     items: inputItems,
+    itemToString: bookToString,
     onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        items.filter((item) =>
-          item.toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
+      setInputItems(filterBooks(inputValue))
     },
   })
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
+      <label {...getLabelProps()}>Choose your favorite book</label>
       <div style={comboboxStyles}>
         <input {...getInputProps()} />
         <button
@@ -36,17 +34,17 @@ function DropdownCombobox() {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
         {isOpen &&
           inputItems.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              {item.title} — {item.author}
             </li>
           ))}
       </ul>

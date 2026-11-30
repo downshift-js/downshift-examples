@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react'
+import React, {useState} from 'react'
 import {render} from 'react-dom'
 import {
   ApolloProvider,
@@ -25,16 +25,12 @@ function ApolloUseComboboxExample() {
 
 function ApolloUseCombobox() {
   const {loading, error, data} = useQuery(SEARCH_CHARACTERS)
-  const [allItems, setAllItems] = useState([])
-  const [inputItems, setInputItems] = useState([])
-
-  useEffect(() => {
-    if (data) {
-      const {characters} = data
-      setAllItems(characters.results)
-      setInputItems(characters.results)
-    }
-  }, [data])
+  const [inputValue, setInputValue] = useState('')
+  const query = inputValue.toLowerCase()
+  const items = (data?.characters?.results || []).filter(
+    (item) =>
+      item?.id != null && item.name && item.name.toLowerCase().startsWith(query),
+  )
 
   const itemToString = (item) => (item ? item.name : '')
 
@@ -47,22 +43,16 @@ function ApolloUseCombobox() {
     getItemProps,
     getInputProps,
   } = useCombobox({
-    items: inputItems,
+    items,
+    inputValue,
     itemToString,
-    onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        allItems.filter((item) =>
-          itemToString(item).toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
-    },
+    itemToKey: (item) => (item ? item.id : null),
+    onInputValueChange: ({inputValue}) => setInputValue(inputValue),
   })
-
-  if (error) return `Error! ${error.message}`
 
   return (
     <div>
-      <label {...getLabelProps()}>Choose an element:</label>
+      <label {...getLabelProps()}>Search characters</label>
       <div style={comboboxStyles}>
         <input {...getInputProps()} />
         <button
@@ -73,23 +63,20 @@ function ApolloUseCombobox() {
           &#8595;
         </button>
       </div>
-      <ul {...getMenuProps()} style={menuStyles}>
-        {isOpen && loading ? (
-          <li>...Loading</li>
-        ) : (
-          isOpen &&
-          inputItems.map((item, index) => (
+      <p role="status">{error ? error.message : loading ? 'Loading…' : ''}</p>
+      <ul {...getMenuProps()} style={menuStyles} hidden={!isOpen}>
+        {isOpen &&
+          items.map((item, index) => (
             <li
               style={
                 highlightedIndex === index ? {backgroundColor: '#bde4ff'} : {}
               }
-              key={`${item}${index}`}
+              key={item.id}
               {...getItemProps({item, index})}
             >
               {itemToString(item)}
             </li>
-          ))
-        )}
+          ))}
       </ul>
     </div>
   )
