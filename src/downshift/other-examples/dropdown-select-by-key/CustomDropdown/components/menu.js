@@ -5,8 +5,8 @@ export const MenuContainer = styled.div`
   height: 186px;
   display: flex;
   position: absolute;
-  top:0;
-  width: ${props => (props.width ? props.width : '100%')};
+  top: 0;
+  width: ${(props) => (props.width ? props.width : '100%')};
 `
 
 export const Menu = styled.div`
@@ -21,7 +21,7 @@ export const Menu = styled.div`
   border-radius: 70%;
   margin-top: 16px;
   background-color: #fff;
-  visibility: ${props => (!props.isOpen ? 'hidden' : 'visible')};
+  visibility: ${(props) => (!props.isOpen ? 'hidden' : 'visible')};
 `
 
 export const MenuItem = styled.div`
@@ -30,13 +30,13 @@ export const MenuItem = styled.div`
   line-height: 1.6875;
   padding: 5px;
   transition: background-color 0.2s ease;
-  background-color: ${props => {
+  background-color: ${(props) => {
     const {selected, highlighted} = props
     return highlighted ? '#CCEAEC' : selected ? '#b5d5d7' : '#fff'
   }};
 
   &:hover {
-    background-color: #CCEAEC;
+    background-color: #cceaec;
     cursor: pointer;
   }
 
@@ -51,21 +51,19 @@ export const PointerWrap = styled.div`
   ${({tooltip}) => {
     if (tooltip) {
       return css`
-          display: flex;
-          height: 0;
-          width: 100%;
-          z-index: 9001;
-          visibility: ${props => (!props.isOpen ? 'hidden' : 'visible')};
-         
-        `
+        display: flex;
+        height: 0;
+        width: 100%;
+        z-index: 9001;
+        visibility: ${(props) => (!props.isOpen ? 'hidden' : 'visible')};
+      `
     }
   }};
-
 `
 
 export const Pointer = styled.div`
-  width:100%;
-  transform-origin:10px 10px;
+  width: 100%;
+  transform-origin: 10px 10px;
   transform: rotate(-152deg);
   top: 182px;
   left: 31px;
@@ -84,17 +82,17 @@ export const Pointer = styled.div`
     content: '';
     position: absolute;
     top: 5px;
-     ${({turnColorHighlighted, turnColorSelected}) => {
-       if (turnColorHighlighted) {
-         return css`
-            border-bottom-color: #CCEAEC;
-          `
-       }
-       if (turnColorSelected) {
-         return css`
-            border-bottom-color: #b5d5d7;
-         `
-       }
-     }};
+    ${({turnColorHighlighted, turnColorSelected}) => {
+      if (turnColorHighlighted) {
+        return css`
+          border-bottom-color: #cceaec;
+        `
+      }
+      if (turnColorSelected) {
+        return css`
+          border-bottom-color: #b5d5d7;
+        `
+      }
+    }};
   }
 `

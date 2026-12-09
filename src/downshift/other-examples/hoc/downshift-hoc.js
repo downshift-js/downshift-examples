@@ -2,7 +2,6 @@
 // Feel free to do whatever you like with it
 // but please credit the original author :)
 import React, {Component} from 'react'
-import PropTypes from 'prop-types'
 import hoistNonReactStatics from 'hoist-non-react-statics'
 import Downshift from 'downshift'
 
@@ -38,21 +37,22 @@ function withDownshift(Component) {
   function Wrapper(props, ref) {
     return (
       <DownshiftContext.Consumer>
-        {downshiftContext => (
+        {(downshiftContext) => (
           <Component downshift={downshiftContext} {...props} ref={ref} />
         )}
       </DownshiftContext.Consumer>
     )
   }
-  Wrapper.displayName = `withDownshift(${Component.displayName ||
-    Component.name})`
+  Wrapper.displayName = `withDownshift(${
+    Component.displayName || Component.name
+  })`
   return hoistNonReactStatics(React.forwardRef(Wrapper), Component)
 }
 
 function DownshiftComps({children, ...rest}) {
   return (
     <Downshift {...rest}>
-      {downshift => (
+      {(downshift) => (
         <div>
           <DownshiftContext.Provider value={downshift}>
             {children}

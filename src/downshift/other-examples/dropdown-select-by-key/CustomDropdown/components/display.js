@@ -1,8 +1,8 @@
-import React from "react";
-import styled from "styled-components";
-import whatInput from "what-input";
+import React from 'react'
+import styled from 'styled-components'
+import whatInput from 'what-input'
 
-import { PointerWrap, Pointer } from "./menu";
+import {PointerWrap, Pointer} from './menu'
 
 const DialogBubble = styled.div`
   width: 274px;
@@ -15,8 +15,7 @@ const DialogBubble = styled.div`
   border-radius: 70%;
   margin-top: 16px;
   background-color: transparent;
-
-`;
+`
 
 const DisplayField = styled.input`
   position: absolute;
@@ -40,17 +39,16 @@ const DisplayField = styled.input`
     font-weight: 600;
     letter-spacing: -0.2px;
   }
-
-`;
+`
 
 export const DialogWrapper = styled.div`
   width: 100%;
   height: 186px;
   display: flex;
   position: relative;
-`;
+`
 
-export default ({ openMenu, getInputProps, onClick, isOpen, toggleMenu }) => {
+export default ({openMenu, getInputProps, onClick, isOpen, toggleMenu}) => {
   return (
     <DialogWrapper isOpen={isOpen}>
       <PointerWrap tooltip={true} isOpen={!isOpen}>
@@ -59,20 +57,20 @@ export default ({ openMenu, getInputProps, onClick, isOpen, toggleMenu }) => {
       <DialogBubble />
       <DisplayField
         {...getInputProps({
-          onClick: event => {
-            toggleMenu();
+          onClick: (event) => {
+            toggleMenu()
           },
-          "aria-label": "Social Media Dropdown"
+          'aria-label': 'Social Media Dropdown',
         })}
         readOnly
         tabIndex="0"
         placeholder="Click to pick a Social Media"
         onFocus={() => {
-          if (whatInput.ask() === "keyboard") {
-            openMenu();
+          if (whatInput.ask() === 'keyboard') {
+            openMenu()
           }
         }}
       />
     </DialogWrapper>
-  );
-};
+  )
+}

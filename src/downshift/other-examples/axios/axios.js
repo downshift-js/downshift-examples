@@ -29,35 +29,38 @@ class Axios extends React.Component {
     }
   }
 
-  makeNetworkRequest = debounce(() => {
-    const {url, method = 'get', params, data} = this.props
+  makeNetworkRequest = debounce(
+    () => {
+      const {url, method = 'get', params, data} = this.props
 
-    axios({
-      url,
-      method,
-      params,
-      data,
-      cancelToken: new axios.CancelToken(token => {
-        this.cancelToken = token
-      }),
-    })
-      .then(res => {
-        this.cancelToken = null
-        this.setState({
-          data: res.data,
-          loading: false,
-          error: false,
+      axios({
+        url,
+        method,
+        params,
+        data,
+        cancelToken: new axios.CancelToken((token) => {
+          this.cancelToken = token
+        }),
+      })
+        .then((res) => {
+          this.cancelToken = null
+          this.setState({
+            data: res.data,
+            loading: false,
+            error: false,
+          })
         })
-      })
-      .catch(e => {
-        // Early return if request was cancelled
-        if (axios.isCancel(e)) {
-          return
-        }
-        this.setState({data: undefined, error: e.message, loading: false})
-        console.error(e)
-      })
-  }, {wait: 200})
+        .catch((e) => {
+          // Early return if request was cancelled
+          if (axios.isCancel(e)) {
+            return
+          }
+          this.setState({data: undefined, error: e.message, loading: false})
+          console.error(e)
+        })
+    },
+    {wait: 200},
+  )
 
   fetchData = () => {
     if (this.cancelToken) {

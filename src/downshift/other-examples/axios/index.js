@@ -81,7 +81,7 @@ class AxiosExample extends React.Component {
                           }
 
                           if (error) {
-                            return <Item disabled>Error! ${error}</Item>
+                            return <Item disabled>Error! {error}</Item>
                           }
 
                           if (!items.length) {

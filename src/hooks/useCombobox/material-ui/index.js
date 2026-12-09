@@ -69,7 +69,8 @@ function DropdownCombobox() {
                   primary={item.title}
                   secondary={item.author}
                   secondaryTypographyProps={{
-                    color: index === highlightedIndex ? 'inherit' : 'textSecondary',
+                    color:
+                      index === highlightedIndex ? 'inherit' : 'textSecondary',
                   }}
                 />
               </ListItem>

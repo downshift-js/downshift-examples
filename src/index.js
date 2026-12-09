@@ -50,6 +50,11 @@ const guides = [
     examples: [
       ['select', 'Combine with useSelect'],
       ['combobox', 'Combine with useCombobox'],
+      [
+        'create-items',
+        'Create items that are not in the list',
+        () => import('./downshift/ordered-examples/05-multi-create'),
+      ],
     ],
   },
   {
@@ -65,6 +70,66 @@ const guides = [
         'without-get-root-props',
         'Autocomplete without getRootProps',
         () => import('./downshift/ordered-examples/01-basic-autocomplete'),
+      ],
+      [
+        'complete-autocomplete',
+        'Filter objects with a styled autocomplete',
+        () => import('./downshift/ordered-examples/02-complete-autocomplete'),
+      ],
+      [
+        'typeahead',
+        'Accept any typed value',
+        () => import('./downshift/ordered-examples/03-typeahead'),
+      ],
+      [
+        'multi-select',
+        'Select multiple items',
+        () => import('./downshift/ordered-examples/04-multi-select'),
+      ],
+      [
+        'using-actions',
+        'Open the menu on focus',
+        () => import('./downshift/other-examples/using-actions'),
+      ],
+      [
+        'prevent-reset-on-blur',
+        'Keep the typed value on blur',
+        () => import('./downshift/other-examples/prevent-reset-on-blur'),
+      ],
+      [
+        'select-by-key',
+        'Custom dropdown with key selection',
+        () => import('./downshift/other-examples/dropdown-select-by-key'),
+      ],
+      [
+        'hoc',
+        'Higher-order and compound components',
+        () => import('./downshift/other-examples/hoc'),
+      ],
+      [
+        'gmail',
+        'Gmail-style recipient input',
+        () => import('./downshift/other-examples/gmail'),
+      ],
+      [
+        'react-window',
+        'Virtualize with react-window',
+        () => import('./downshift/other-examples/react-window'),
+      ],
+      [
+        'react-tiny-virtual-list',
+        'Virtualize with react-tiny-virtual-list',
+        () => import('./downshift/other-examples/react-tiny-virtual-list'),
+      ],
+      [
+        'axios',
+        'Search GitHub repositories with axios',
+        () => import('./downshift/other-examples/axios'),
+      ],
+      [
+        'apollo',
+        'Load items with Apollo',
+        () => import('./downshift/other-examples/apollo'),
       ],
     ],
   },

@@ -13,7 +13,7 @@ import {ToggleButton} from './components/togglebutton'
 import {Label} from './components/label'
 import SelectOnKeyPressContainer from './selectOnKeyPressContainer'
 
-const render = props => downshiftProps => {
+const render = (props) => (downshiftProps) => {
   const {tooltip, width, items, renderItem, itemToString} = props
 
   const {
@@ -61,7 +61,7 @@ const render = props => downshiftProps => {
   )
 }
 
-const generateMenu = menuProps => {
+const generateMenu = (menuProps) => {
   const {
     width,
     isOpen,
@@ -76,7 +76,7 @@ const generateMenu = menuProps => {
   } = menuProps
   const lastIndex = items.length - 1
 
-  const defaultItemToString = item => (item === null ? '' : String(item))
+  const defaultItemToString = (item) => (item === null ? '' : String(item))
 
   const resolveItemAsString = (itemToString = defaultItemToString, item) => {
     return itemToString(item)
@@ -117,11 +117,11 @@ const generateMenu = menuProps => {
   )
 }
 
-const CustomDropdown = props => {
+const CustomDropdown = (props) => {
   const {...restProps} = props
   return (
     <Downshift {...props.downShiftProps}>
-      {downshiftProps => {
+      {(downshiftProps) => {
         return (
           <div>
             <SelectOnKeyPressContainer

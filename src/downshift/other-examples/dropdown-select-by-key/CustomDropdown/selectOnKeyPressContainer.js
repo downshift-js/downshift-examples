@@ -1,47 +1,44 @@
 // 3rd-party imports
 
-import * as React from "react";
+import * as React from 'react'
 
 class SelectOnKeyPressContainer extends React.Component {
-  onKeyPress = event => {
-    const { items, itemToString } = this.props;
+  onKeyPress = (event) => {
+    const {items, itemToString} = this.props
 
-    const {
-      isOpen,
-      highlightedIndex,
-      setHighlightedIndex
-    } = this.props.downshiftProps;
+    const {isOpen, highlightedIndex, setHighlightedIndex} =
+      this.props.downshiftProps
     if (isOpen) {
-      const keyDownValue = String(event.key);
-      let indexValue = 0;
+      const keyDownValue = String(event.key)
+      let indexValue = 0
       indexValue = items.findIndex((item, index) => {
-        let dropDownItem = "";
+        let dropDownItem = ''
         if (itemToString) {
-          dropDownItem = itemToString(item).trim();
+          dropDownItem = itemToString(item).trim()
         } else {
-          dropDownItem = String(item).trim();
+          dropDownItem = String(item).trim()
         }
-        const firstCharacter = dropDownItem.charAt(0).toLowerCase();
-        return firstCharacter === keyDownValue;
-      });
+        const firstCharacter = dropDownItem.charAt(0).toLowerCase()
+        return firstCharacter === keyDownValue
+      })
 
       if (indexValue >= 0 && indexValue !== highlightedIndex) {
-        setHighlightedIndex(indexValue);
+        setHighlightedIndex(indexValue)
       }
     }
-  };
+  }
 
   componentWillUnmount() {
-    document.removeEventListener("keypress", this.onKeyPress, true);
+    document.removeEventListener('keypress', this.onKeyPress, true)
   }
 
   componentDidMount() {
-    document.addEventListener("keypress", this.onKeyPress, true);
+    document.addEventListener('keypress', this.onKeyPress, true)
   }
 
   render() {
-    return this.props.children;
+    return this.props.children
   }
 }
 
-export default SelectOnKeyPressContainer;
+export default SelectOnKeyPressContainer

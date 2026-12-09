@@ -1,6 +1,6 @@
 // This is a more complete example of an autocomplete component
 // with custom styling, filtering of objects, and more.
-// Much of the irrelevant bits are in the ../shared file.
+// Most of the irrelevant bits are in the ../../shared file,
 // which you may also want to become familiar with as many
 // examples will use those as well.
 import React from 'react'

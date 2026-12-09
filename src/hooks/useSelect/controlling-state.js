@@ -41,7 +41,7 @@ function DropdownSelect({label, selectedItem, handleSelectedItemChange}) {
     </div>
   )
 }
-function ControlledComboboxes() {
+function ControlledSelects() {
   const [selectedItem, setSelectedItem] = useState(null)
   function handleSelectedItemChange({selectedItem}) {
     setSelectedItem(selectedItem)
@@ -62,4 +62,4 @@ function ControlledComboboxes() {
   )
 }
 
-render(<ControlledComboboxes />, document.getElementById('root'))
+render(<ControlledSelects />, document.getElementById('root'))

@@ -14,6 +14,7 @@
 //   }
 // }
 import React from 'react'
+import {render} from 'react-dom'
 import Downshift from 'downshift'
 
 const items = [
@@ -24,16 +25,16 @@ const items = [
   {value: 'banana'},
 ]
 
-export default () => (
+const UsingActions = () => (
   <Downshift
-    onChange={selection => {
+    onChange={(selection) => {
       if (selection) {
         alert(`You selected ${selection.value}`)
       } else {
         alert('selection cleared')
       }
     }}
-    itemToString={item => (item ? item.value : '')}
+    itemToString={(item) => (item ? item.value : '')}
   >
     {({
       getInputProps,
@@ -57,7 +58,9 @@ export default () => (
         <ul {...getMenuProps()}>
           {isOpen
             ? items
-                .filter(item => !inputValue || item.value.includes(inputValue))
+                .filter(
+                  (item) => !inputValue || item.value.includes(inputValue),
+                )
                 .map((item, index) => (
                   <li
                     {...getItemProps({
@@ -80,3 +83,5 @@ export default () => (
     )}
   </Downshift>
 )
+
+render(<UsingActions />, document.getElementById('root'))

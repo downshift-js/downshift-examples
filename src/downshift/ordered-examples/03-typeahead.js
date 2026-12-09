@@ -80,7 +80,7 @@ class App extends React.Component {
                   {isOpen
                     ? getStringItems(inputValue).map((item, index) => (
                         <Item
-                          key={item.id}
+                          key={item}
                           {...getItemProps({
                             item,
                             index,

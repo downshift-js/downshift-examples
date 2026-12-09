@@ -22,7 +22,7 @@ function defaultItemRenderer(selected) {
   return selected.label
 }
 
-function CreateablePicker(props) {
+function CreatablePicker(props) {
   const {
     items,
     optionFilterFunc = defaultOptionFilterFunc,
@@ -68,7 +68,7 @@ function CreateablePicker(props) {
         case useMultipleSelection.stateChangeTypes.FunctionRemoveSelectedItem:
           return {
             ...changes,
-            activeIndex: null,
+            activeIndex: -1,
           }
         default:
           return changes
@@ -197,7 +197,7 @@ function CreateablePicker(props) {
                 }}
                 type="button"
                 className="flex-shrink-0 ml-1 inline-flex text-indigo-500 focus:outline-none focus:text-indigo-700"
-                aria-label="Remove small badge"
+                aria-label={`Remove ${selectedItem.label}`}
               >
                 &#10005;
               </button>
@@ -290,7 +290,7 @@ function App() {
   }
 
   return (
-    <CreateablePicker
+    <CreatablePicker
       placeholder="Type name of fruit"
       onCreateItem={handleCreateItem}
       items={pickerItems}
