@@ -71,7 +71,7 @@ function ApolloAutocomplete() {
                   }
 
                   if (error) {
-                    return <Item disabled>Error! ${error.message}</Item>
+                    return <Item disabled>Error! {error.message}</Item>
                   }
 
                   const {results} = data.characters

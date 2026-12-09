@@ -2,7 +2,6 @@
 // Feel free to do whatever you like with it
 // but please credit the original author :)
 import React, {Component} from 'react'
-import PropTypes from 'prop-types'
 import hoistNonReactStatics from 'hoist-non-react-statics'
 import Downshift from 'downshift'
 

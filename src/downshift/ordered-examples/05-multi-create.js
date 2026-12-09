@@ -22,7 +22,7 @@ function defaultItemRenderer(selected) {
   return selected.label
 }
 
-function CreateablePicker(props) {
+function CreatablePicker(props) {
   const {
     items,
     optionFilterFunc = defaultOptionFilterFunc,
@@ -290,7 +290,7 @@ function App() {
   }
 
   return (
-    <CreateablePicker
+    <CreatablePicker
       placeholder="Type name of fruit"
       onCreateItem={handleCreateItem}
       items={pickerItems}

@@ -50,7 +50,7 @@ function DropdownMultipleSelect() {
   })
   return (
     <div>
-      <label {...getLabelProps()}>Choose your favorite book</label>
+      <label {...getLabelProps()}>Choose your favorite books</label>
       {selectedItems.map((selectedItem, index) => (
         <span
           style={selectedItemStyles}

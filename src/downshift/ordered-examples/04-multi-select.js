@@ -129,7 +129,7 @@ class App extends React.Component {
             getToggleButtonProps,
             getMenuProps,
             // note that the getRemoveButtonProps prop getter and the removeItem
-            // action are coming from MultiDownshift composibility for the win!
+            // action are coming from MultiDownshift composability for the win!
             getRemoveButtonProps,
             removeItem,
 
