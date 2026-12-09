@@ -1,4 +1,5 @@
 import React from 'react'
+import {render} from 'react-dom'
 import Downshift from 'downshift'
 
 const items = [
@@ -9,16 +10,25 @@ const items = [
   {value: 'banana'},
 ]
 
+// Tabbing away blurs the input, while clicking or touching outside of
+// Downshift resets it through mouseUp and touchEnd.
+const leaveTypes = [
+  Downshift.stateChangeTypes.blurInput,
+  Downshift.stateChangeTypes.mouseUp,
+  Downshift.stateChangeTypes.touchEnd,
+]
+
 function preventResetOnBlur(state, changes) {
-  if (changes.type === Downshift.stateChangeTypes.blurInput) {
-    return {} // no-changes
+  if (leaveTypes.includes(changes.type)) {
+    // Close the menu, but keep what the user typed.
+    return {...changes, inputValue: state.inputValue}
   }
   return changes
 }
 
-export default () => (
+const PreventResetOnBlur = () => (
   <Downshift
-    onChange={selection => {
+    onChange={(selection) => {
       if (selection) {
         alert(`You selected ${selection.value}`)
       } else {
@@ -26,7 +36,7 @@ export default () => (
       }
     }}
     stateReducer={preventResetOnBlur}
-    itemToString={item => (item ? item.value : '')}
+    itemToString={(item) => (item ? item.value : '')}
   >
     {({
       getInputProps,
@@ -44,7 +54,9 @@ export default () => (
         <ul {...getMenuProps()}>
           {isOpen
             ? items
-                .filter(item => !inputValue || item.value.includes(inputValue))
+                .filter(
+                  (item) => !inputValue || item.value.includes(inputValue),
+                )
                 .map((item, index) => (
                   <li
                     {...getItemProps({
@@ -67,3 +79,5 @@ export default () => (
     )}
   </Downshift>
 )
+
+render(<PreventResetOnBlur />, document.getElementById('root'))

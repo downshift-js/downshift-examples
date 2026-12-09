@@ -59,12 +59,7 @@ function ApolloAutocomplete() {
           </div>
           <Menu {...getMenuProps({isOpen})}>
             {isOpen && (
-              <Query
-                query={SEARCH_CHARACTERS}
-                variables={{
-                  inputValue,
-                }}
-              >
+              <Query query={SEARCH_CHARACTERS}>
                 {({loading, error, data = {}}) => {
                   if (loading) {
                     return <Item disabled>Loading...</Item>
@@ -74,13 +69,16 @@ function ApolloAutocomplete() {
                     return <Item disabled>Error! {error.message}</Item>
                   }
 
-                  const {results} = data.characters
+                  const query = (inputValue || '').toLowerCase()
+                  const names = (data.characters?.results || [])
+                    .map(({name}) => name)
+                    .filter((name) => name.toLowerCase().includes(query))
 
-                  if (!results || !results.length) {
+                  if (!names.length) {
                     return <Item disabled>No characters found...</Item>
                   }
 
-                  return results.map(({name: item}, index) => (
+                  return names.map((item, index) => (
                     <Item
                       key={item}
                       {...getItemProps({

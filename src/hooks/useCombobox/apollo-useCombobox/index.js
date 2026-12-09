@@ -29,7 +29,9 @@ function ApolloUseCombobox() {
   const query = inputValue.toLowerCase()
   const items = (data?.characters?.results || []).filter(
     (item) =>
-      item?.id != null && item.name && item.name.toLowerCase().startsWith(query),
+      item?.id != null &&
+      item.name &&
+      item.name.toLowerCase().startsWith(query),
   )
 
   const itemToString = (item) => (item ? item.name : '')

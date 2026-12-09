@@ -1,7 +1,7 @@
 import matchSorter from 'match-sorter'
 import starWarsNames from 'starwars-names'
 
-const allContacts = starWarsNames.all.map(s => ({
+const allContacts = starWarsNames.all.map((s) => ({
   name: s,
   email: `${s.toLowerCase().replace(/[ ']/g, '.')}@smail.com`,
   id: s.toLowerCase(),
@@ -9,7 +9,7 @@ const allContacts = starWarsNames.all.map(s => ({
 
 function getContacts(searchValue, {omitContacts = [], limit} = {}) {
   const remainingContacts = allContacts.filter(
-    c => !omitContacts.some(sc => sc && sc.id === c.id),
+    (c) => !omitContacts.some((sc) => sc && sc.id === c.id),
   )
   const sortedContacts = searchValue
     ? matchSorter(remainingContacts, searchValue, {
@@ -23,7 +23,7 @@ function getContacts(searchValue, {omitContacts = [], limit} = {}) {
 }
 
 function fetchContacts(searchValue, {omitContacts, limit, requestId} = {}) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     setTimeout(() => {
       resolve({
         response: {

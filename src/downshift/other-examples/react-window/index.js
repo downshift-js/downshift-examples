@@ -18,12 +18,8 @@ import {
 
 class ItemRenderer extends PureComponent {
   render() {
-    const {
-      items,
-      getItemProps,
-      highlightedIndex,
-      selectedItem,
-    } = this.props.data
+    const {items, getItemProps, highlightedIndex, selectedItem} =
+      this.props.data
     const item = items[this.props.index]
     return (
       <Item
@@ -56,6 +52,7 @@ class ExampleDownshift extends React.Component {
           getInputProps,
           getToggleButtonProps,
           getItemProps,
+          getMenuProps,
           isOpen,
           clearSelection,
           selectedItem,
@@ -83,8 +80,8 @@ class ExampleDownshift extends React.Component {
                 </ControllerButton>
               )}
             </div>
-            {!isOpen || !items.length ? null : (
-              <Menu>
+            <Menu {...getMenuProps({isOpen})}>
+              {!isOpen || !items.length ? null : (
                 <List
                   ref={listRef}
                   width={300}
@@ -100,8 +97,8 @@ class ExampleDownshift extends React.Component {
                 >
                   {ItemRenderer}
                 </List>
-              </Menu>
-            )}
+              )}
+            </Menu>
           </div>
         )}
       </Downshift>
@@ -123,7 +120,7 @@ class App extends React.Component {
     }
     // handle stuff here if you need to
     // this is especially useful if you need
-    // to controll some of the internal state yourself
+    // to control some of the internal state yourself
   }
   handleChange = (selectedItem, downshiftState) => {
     this.setState({items: this.allItems})

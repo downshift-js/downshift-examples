@@ -1,7 +1,11 @@
 import React from 'react'
 import useMediaQuery from '@material-ui/core/useMediaQuery'
 import pink from '@material-ui/core/colors/pink'
-import {createMuiTheme, makeStyles, ThemeProvider} from '@material-ui/core/styles'
+import {
+  createMuiTheme,
+  makeStyles,
+  ThemeProvider,
+} from '@material-ui/core/styles'
 
 const usePageStyles = makeStyles({
   '@global': {html: {colorScheme: 'light dark'}},

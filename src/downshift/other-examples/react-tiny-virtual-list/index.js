@@ -24,8 +24,8 @@ function ExampleDownshift({itemToString, items, ...rest}) {
         getInputProps,
         getToggleButtonProps,
         getItemProps,
+        getMenuProps,
         isOpen,
-        toggleMenu,
         clearSelection,
         selectedItem,
         inputValue,
@@ -53,8 +53,8 @@ function ExampleDownshift({itemToString, items, ...rest}) {
               </ControllerButton>
             )}
           </div>
-          {!isOpen || !items.length ? null : (
-            <Menu>
+          <Menu {...getMenuProps({isOpen})}>
+            {!isOpen || !items.length ? null : (
               <VirtualList
                 width={300}
                 scrollToIndex={highlightedIndex || 0}
@@ -77,8 +77,8 @@ function ExampleDownshift({itemToString, items, ...rest}) {
                   </Item>
                 )}
               />
-            </Menu>
-          )}
+            )}
+          </Menu>
         </div>
       )}
     </Downshift>
@@ -94,7 +94,7 @@ class App extends React.Component {
     }
     // handle stuff here if you need to
     // this is especially useful if you need
-    // to controll some of the internal state yourself
+    // to control some of the internal state yourself
   }
   handleChange = (selectedItem, downshiftState) => {
     this.setState({items: this.allItems})

@@ -44,6 +44,7 @@ const MyDownshiftInput = withDownshift(({downshift: {isOpen}}) => (
 const MyDownshiftMenu = withDownshift(
   ({
     downshift: {
+      getMenuProps,
       inputValue,
       isOpen,
       highlightedIndex,
@@ -51,7 +52,7 @@ const MyDownshiftMenu = withDownshift(
       itemToString,
     },
   }) => (
-    <Menu isOpen={isOpen}>
+    <Menu {...getMenuProps({isOpen})}>
       {getItems(inputValue).map((item, index) =>
         isOpen ? (
           <DownshiftItem

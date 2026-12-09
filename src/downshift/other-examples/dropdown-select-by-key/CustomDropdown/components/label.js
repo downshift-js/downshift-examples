@@ -4,7 +4,7 @@ import styled from 'styled-components'
 export const Label = ({getLabelProps}) => {
   return (
     <Wrapper>
-      <label {...getLabelProps({onClick: e => e.preventDefault()})}>
+      <label {...getLabelProps({onClick: (e) => e.preventDefault()})}>
         <h1>Downshift Dropdown</h1>
       </label>
     </Wrapper>
@@ -12,7 +12,7 @@ export const Label = ({getLabelProps}) => {
 }
 
 const Wrapper = styled.div`
-  background-color:black;
+  background-color: black;
   color: white;
   font-size: 12px;
   font-family: Arial, Helvetica, sans-serif;
