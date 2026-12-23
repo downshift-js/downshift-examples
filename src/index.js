@@ -42,20 +42,14 @@ const guides = [
   {
     hook: 'useTagGroup',
     guide: 'use-tag-group',
-    examples: [['basic-usage', 'Remove and restore books']],
-  },
-  {
-    hook: 'useMultipleSelection',
-    guide: 'use-multiple-selection',
-    deprecated: true,
     examples: [
-      ['select', 'Combine with useSelect'],
-      ['combobox', 'Combine with useCombobox'],
-      [
-        'create-items',
-        'Create items that are not in the list',
-        () => import('./downshift/ordered-examples/05-multi-create'),
-      ],
+      ['selectable-tags', 'Select tags'],
+      ['basic-usage', 'Remove and restore books'],
+      ['disabled-tags', 'Keep a tag from being removed'],
+      ['tag-actions', 'Run an action on tag click'],
+      ['controlling-state', 'Control the tags'],
+      ['input-keys', 'Reach the tags from an input'],
+      ['create-items', 'Create items that are not in the list'],
     ],
   },
   {
@@ -140,12 +134,9 @@ function Catalog() {
   return (
     <main>
       <h1>Downshift examples</h1>
-      {guides.map(({hook, guide, examples, deprecated}) => (
+      {guides.map(({hook, guide, examples}) => (
         <section key={hook}>
-          <h2>
-            {hook}
-            {deprecated && ' (deprecated)'}
-          </h2>
+          <h2>{hook}</h2>
           <a href={`https://downshift-js.com/${guide}`}>{hook} guide</a>
           <ul>
             {examples.map(([slug, title]) => (
