@@ -12,6 +12,7 @@ const guides = [
       ['tag-group-multiple-selection', 'Add and remove tags'],
       ['controlling-state', 'Control the selection'],
       ['state-reducer', 'Cancel an edit with Escape'],
+      ['native-home-end', 'Keep native Home and End'],
       ['action-props', 'Call hook actions'],
       ['react-virtual', 'Virtualize the list'],
       ['iframe', 'Render inside an iframe'],
