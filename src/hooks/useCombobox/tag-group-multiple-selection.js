@@ -71,6 +71,7 @@ function TagGroup() {
   })
   return (
     <div>
+      <label {...getLabelProps()}>Choose your favorite book</label>
       <div
         {...getTagGroupProps({'aria-label': 'Selected books'})}
         style={tagGroupStyle}
@@ -97,7 +98,6 @@ function TagGroup() {
           </span>
         ))}
       </div>
-      <label {...getLabelProps()}>Choose your favorite book</label>
       <div style={comboboxStyles}>
         <input {...getInputProps()} />
         <button
