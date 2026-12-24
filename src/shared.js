@@ -233,8 +233,9 @@ export const tagGroupStyle = {
 }
 
 export const tagStyle = {
-  border: '1px solid darkgreen',
-  backgroundColor: 'green',
+  border: '1px solid #6b7280',
+  backgroundColor: '#e5e7eb',
+  color: '#111827',
   padding: '0 6px',
   margin: '0 2px',
   borderRadius: '10px',

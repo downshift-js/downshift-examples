@@ -17,6 +17,7 @@ function TagGroup() {
   const {
     addItem,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     getTagGroupProps,
     items,
@@ -39,14 +40,16 @@ function TagGroup() {
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
           >
-            {book.title}
-            <button
-              type="button"
-              {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              style={tagRemoveButtonStyle}
-            >
-              &#10005;
-            </button>
+            <span {...getTagCellProps()}>
+              {book.title}
+              <button
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                style={tagRemoveButtonStyle}
+              >
+                &#10005;
+              </button>
+            </span>
           </span>
         ))}
       </div>

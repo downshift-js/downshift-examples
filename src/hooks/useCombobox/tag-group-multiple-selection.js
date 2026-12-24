@@ -19,6 +19,7 @@ function TagGroup() {
   const {
     addItem,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     getTagGroupProps,
     items,
@@ -70,6 +71,7 @@ function TagGroup() {
   })
   return (
     <div>
+      <label {...getLabelProps()}>Choose your favorite book</label>
       <div
         {...getTagGroupProps({'aria-label': 'Selected books'})}
         style={tagGroupStyle}
@@ -83,18 +85,19 @@ function TagGroup() {
               ...(activeIndex === index ? activeTagStyle : {}),
             }}
           >
-            {item.title}
-            <button
-              type="button"
-              {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              style={tagRemoveButtonStyle}
-            >
-              &#10005;
-            </button>
+            <span {...getTagCellProps()}>
+              {item.title}
+              <button
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                style={tagRemoveButtonStyle}
+              >
+                &#10005;
+              </button>
+            </span>
           </span>
         ))}
       </div>
-      <label {...getLabelProps()}>Choose your favorite book</label>
       <div style={comboboxStyles}>
         <input {...getInputProps()} />
         <button
