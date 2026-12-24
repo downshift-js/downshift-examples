@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import {defaultRangeExtractor, useVirtual} from 'react-virtual'
+import {defaultRangeExtractor, useVirtualizer} from '@tanstack/react-virtual'
 import {useCombobox} from 'downshift'
 import {comboboxStyles, menuStyles} from '../../shared'
 import {bookToString, filterBooks} from '../books'
@@ -17,7 +17,6 @@ export default function App() {
     getMenuProps,
     getToggleButtonProps,
     highlightedIndex,
-    selectedItem,
     isOpen,
   } = useCombobox({
     items,
@@ -26,16 +25,18 @@ export default function App() {
     },
     itemToString: bookToString,
   })
-  const rowVirtualizer = useVirtual({
-    size: items.length,
-    parentRef: listRef,
-    estimateSize: React.useCallback(() => 60, []),
+  const rowVirtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => listRef.current,
+    estimateSize: () => 60,
     overscan: 2,
+    // Keep the highlighted option rendered, so that aria-activedescendant
+    // points to an element and Downshift can scroll it into view.
     rangeExtractor(range) {
       const indexes = defaultRangeExtractor(range)
       if (
         highlightedIndex >= 0 &&
-        highlightedIndex < range.size &&
+        highlightedIndex < range.count &&
         !indexes.includes(highlightedIndex)
       ) {
         return [...indexes, highlightedIndex].sort((a, b) => a - b)
@@ -46,15 +47,15 @@ export default function App() {
 
   return (
     <div>
-      <label {...getLabelProps()}>Choose your favorite book</label>
+      <label {...getLabelProps()}>Favorite book</label>
       <div style={comboboxStyles}>
-        <input {...getInputProps()} />
+        <input placeholder="Choose a book" {...getInputProps()} />
         <button
           type="button"
           aria-label="toggle menu"
           {...getToggleButtonProps()}
         >
-          {isOpen ? '↑' : '↓'}
+          <span aria-hidden="true">{isOpen ? '↑' : '↓'}</span>
         </button>
       </div>
       <ul
@@ -66,8 +67,11 @@ export default function App() {
       >
         {isOpen && (
           <>
-            <li aria-hidden="true" style={{height: rowVirtualizer.totalSize}} />
-            {rowVirtualizer.virtualItems.map((virtualRow) => (
+            <li
+              aria-hidden="true"
+              style={{height: rowVirtualizer.getTotalSize()}}
+            />
+            {rowVirtualizer.getVirtualItems().map((virtualRow) => (
               <li
                 key={items[virtualRow.index].title}
                 {...getItemProps({
@@ -78,12 +82,8 @@ export default function App() {
                   style: {
                     backgroundColor:
                       highlightedIndex === virtualRow.index
-                        ? 'lightgray'
-                        : 'inherit',
-                    fontWeight:
-                      selectedItem === items[virtualRow.index]
-                        ? 'bold'
-                        : 'normal',
+                        ? '#bde4ff'
+                        : undefined,
                     position: 'absolute',
                     top: 0,
                     left: 0,

@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import {defaultRangeExtractor, useVirtual} from 'react-virtual'
+import {defaultRangeExtractor, useVirtualizer} from '@tanstack/react-virtual'
 import {useSelect} from 'downshift'
 import {menuStyles} from '../../shared'
 import {bookToString} from '../books'
@@ -21,16 +21,18 @@ export default function App() {
     items: virtualBooks,
     itemToString: bookToString,
   })
-  const rowVirtualizer = useVirtual({
-    size: virtualBooks.length,
-    parentRef: listRef,
-    estimateSize: React.useCallback(() => 60, []),
+  const rowVirtualizer = useVirtualizer({
+    count: virtualBooks.length,
+    getScrollElement: () => listRef.current,
+    estimateSize: () => 60,
     overscan: 2,
+    // Keep the highlighted option rendered, so that aria-activedescendant
+    // points to an element and Downshift can scroll it into view.
     rangeExtractor(range) {
       const indexes = defaultRangeExtractor(range)
       if (
         highlightedIndex >= 0 &&
-        highlightedIndex < range.size &&
+        highlightedIndex < range.count &&
         !indexes.includes(highlightedIndex)
       ) {
         return [...indexes, highlightedIndex].sort((a, b) => a - b)
@@ -41,9 +43,9 @@ export default function App() {
 
   return (
     <div>
-      <label {...getLabelProps()}>Choose your favorite book</label>
+      <label {...getLabelProps()}>Favorite book</label>
       <button type="button" {...getToggleButtonProps()}>
-        {selectedItem ? selectedItem.title : 'Select a book'}
+        {selectedItem ? selectedItem.title : 'Choose a book'}
       </button>
       <ul
         hidden={!isOpen}
@@ -54,8 +56,11 @@ export default function App() {
       >
         {isOpen && (
           <>
-            <li aria-hidden="true" style={{height: rowVirtualizer.totalSize}} />
-            {rowVirtualizer.virtualItems.map((virtualRow) => (
+            <li
+              aria-hidden="true"
+              style={{height: rowVirtualizer.getTotalSize()}}
+            />
+            {rowVirtualizer.getVirtualItems().map((virtualRow) => (
               <li
                 key={virtualBooks[virtualRow.index].title}
                 {...getItemProps({
@@ -66,12 +71,8 @@ export default function App() {
                   style: {
                     backgroundColor:
                       highlightedIndex === virtualRow.index
-                        ? 'lightgray'
-                        : 'inherit',
-                    fontWeight:
-                      selectedItem === virtualBooks[virtualRow.index]
-                        ? 'bold'
-                        : 'normal',
+                        ? '#bde4ff'
+                        : undefined,
                     position: 'absolute',
                     top: 0,
                     left: 0,
