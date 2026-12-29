@@ -2,7 +2,7 @@ import React from 'react'
 import {render} from 'react-dom'
 import matchSorter from 'match-sorter'
 import {usePopper} from 'react-popper'
-import {useCombobox, useMultipleSelection} from 'downshift'
+import {useCombobox, useTagGroup} from 'downshift'
 import {useDeepCompareEffect} from 'react-use'
 import Highlighter from 'react-highlight-words'
 import cc from 'classcat'
@@ -54,26 +54,16 @@ function CreatablePicker(props) {
   )
 
   const {
-    getSelectedItemProps,
-    getDropdownProps,
-    addSelectedItem,
-    removeSelectedItem,
+    getTagGroupProps,
+    getTagProps,
+    getTagCellProps,
+    getTagRemoveProps,
+    addItem,
+    removeItem,
     activeIndex,
-  } = useMultipleSelection({
+  } = useTagGroup({
     ...downshiftProps,
-    selectedItems,
-    stateReducer: (_, actionAndChanges) => {
-      const {type, changes} = actionAndChanges
-      switch (type) {
-        case useMultipleSelection.stateChangeTypes.FunctionRemoveSelectedItem:
-          return {
-            ...changes,
-            activeIndex: -1,
-          }
-        default:
-          return changes
-      }
-    },
+    items: selectedItems,
   })
 
   const {
@@ -84,7 +74,6 @@ function CreatablePicker(props) {
     getInputProps,
     highlightedIndex,
     getItemProps,
-    openMenu,
     selectItem,
     setHighlightedIndex,
     inputValue,
@@ -127,14 +116,14 @@ function CreatablePicker(props) {
         case useCombobox.stateChangeTypes.ItemClick:
           if (selectedItem) {
             if (selectedItemValues.includes(selectedItem.value)) {
-              removeSelectedItem(selectedItem)
+              removeItem(selectedItemValues.indexOf(selectedItem.value))
             } else {
               if (onCreateItem && isCreating) {
                 onCreateItem(selectedItem)
                 setIsCreating(false)
                 setInputItems(items)
               } else {
-                addSelectedItem(selectedItem)
+                addItem(selectedItem)
               }
             }
 
@@ -148,17 +137,13 @@ function CreatablePicker(props) {
   })
 
   React.useEffect(() => {
-    if (
-      inputItems.length === 0 &&
-      activeIndex === -1 &&
-      inputValue.length > 0
-    ) {
+    if (inputItems.length === 0 && inputValue.length > 0) {
       setIsCreating(true)
       // @ts-ignore
       setInputItems([{label: `${inputValue}`, value: inputValue}])
       setHighlightedIndex(0)
     }
-  }, [inputItems, setIsCreating, setHighlightedIndex, inputValue, activeIndex])
+  }, [inputItems, setIsCreating, setHighlightedIndex, inputValue])
 
   useDeepCompareEffect(() => {
     setInputItems(items)
@@ -182,40 +167,49 @@ function CreatablePicker(props) {
         Choose some fruits:
       </label>
       <div>
-        <div className="my-2">
+        <div
+          {...getTagGroupProps({
+            'aria-label': 'Selected fruits',
+            className: 'my-2',
+          })}
+        >
           {selectedItems.map((selectedItem, index) => (
             <span
-              key={`selected-item-${index}`}
-              className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium leading-4 bg-indigo-100 text-indigo-800 focus:outline-none focus:shadow-outline mr-2"
-              {...getSelectedItemProps({selectedItem, index})}
+              key={selectedItem.value}
+              {...getTagProps({
+                index,
+                'aria-label': selectedItem.label,
+                className: cc({
+                  'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium leading-4 bg-gray-200 text-gray-900 border border-gray-600 mr-2': true,
+                  italic: activeIndex === index,
+                }),
+              })}
             >
-              {selectedItem.label}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  removeSelectedItem(selectedItem)
-                }}
-                type="button"
-                className="flex-shrink-0 ml-1 inline-flex text-indigo-500 focus:outline-none focus:text-indigo-700"
-                aria-label={`Remove ${selectedItem.label}`}
-              >
-                &#10005;
-              </button>
+              <span {...getTagCellProps()}>
+                {selectedItem.label}
+                <button
+                  type="button"
+                  {...getTagRemoveProps({
+                    index,
+                    'aria-label': 'remove',
+                    className:
+                      'flex-shrink-0 ml-1 inline-flex focus:outline-none',
+                  })}
+                >
+                  &#10005;
+                </button>
+              </span>
             </span>
           ))}
         </div>
         <div className="relative">
           <input
-            {...getInputProps(
-              getDropdownProps({
-                className:
-                  'w-full p-2 text-sm focus:outline-none focus:shadow-outline rounded border border-gray-400',
-                placeholder,
-                onClick: isOpen ? () => {} : openMenu,
-                onFocus: isOpen ? () => {} : openMenu,
-                ref: disclosureRef,
-              }),
-            )}
+            {...getInputProps({
+              className:
+                'w-full p-2 text-sm focus:outline-none focus:shadow-outline rounded border border-gray-400',
+              placeholder,
+              ref: disclosureRef,
+            })}
           />
           <div className="absolute right-0 top-0 bottom-0 flex items-center justify-center">
             <button
@@ -283,21 +277,13 @@ function App() {
     setSelectedItems((curr) => [...curr, item])
   }
 
-  const handleSelectedItemsChange = (selectedItems) => {
-    if (selectedItems) {
-      setSelectedItems(selectedItems)
-    }
-  }
-
   return (
     <CreatablePicker
       placeholder="Type name of fruit"
       onCreateItem={handleCreateItem}
       items={pickerItems}
       selectedItems={selectedItems}
-      onSelectedItemsChange={(changes) =>
-        handleSelectedItemsChange(changes.selectedItems)
-      }
+      onItemsChange={(changes) => setSelectedItems(changes.items)}
     />
   )
 }

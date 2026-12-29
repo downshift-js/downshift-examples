@@ -29,6 +29,13 @@
     ul[role="listbox"] {
       margin-top: 0;
     }
+
+    /* Tags in the useTagGroup examples. The gap between the tag and the outline
+       keeps the outline visible on a selected tag, which has the same blue. */
+    [role="row"]:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
   </style>
 	<title>Downshift examples</title>
 </head>
