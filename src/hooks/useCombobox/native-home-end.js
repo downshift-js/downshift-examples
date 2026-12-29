@@ -17,9 +17,17 @@ function BookCombobox() {
     setHighlightedIndex,
   } = useCombobox({
     items,
-    onInputValueChange({inputValue}) {
-      const query = inputValue.toLowerCase()
-      setItems(books.filter((book) => book.toLowerCase().includes(query)))
+    onInputValueChange({inputValue, type}) {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        const query = inputValue.toLowerCase()
+        setItems(books.filter((book) => book.toLowerCase().includes(query)))
+      }
+    },
+    onIsOpenChange({isOpen}) {
+      if (!isOpen) {
+        setItems(books)
+      }
     },
   })
 

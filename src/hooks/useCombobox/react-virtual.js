@@ -21,8 +21,16 @@ export default function App() {
     isOpen,
   } = useCombobox({
     items,
-    onInputValueChange({inputValue}) {
-      setItems(filterBooks(inputValue, virtualBooks))
+    onInputValueChange({inputValue, type}) {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        setItems(filterBooks(inputValue, virtualBooks))
+      }
+    },
+    onIsOpenChange({isOpen}) {
+      if (!isOpen) {
+        setItems(virtualBooks)
+      }
     },
     itemToString: bookToString,
   })

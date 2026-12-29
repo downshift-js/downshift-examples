@@ -25,8 +25,7 @@ function ApolloUseComboboxExample() {
 
 function ApolloUseCombobox() {
   const {loading, error, data} = useQuery(SEARCH_CHARACTERS)
-  const [inputValue, setInputValue] = useState('')
-  const query = inputValue.toLowerCase()
+  const [query, setQuery] = useState('')
   const items = (data?.characters?.results || []).filter(
     (item) =>
       item?.id != null &&
@@ -46,10 +45,19 @@ function ApolloUseCombobox() {
     getInputProps,
   } = useCombobox({
     items,
-    inputValue,
     itemToString,
     itemToKey: (item) => (item ? item.id : null),
-    onInputValueChange: ({inputValue}) => setInputValue(inputValue),
+    onInputValueChange: ({inputValue, type}) => {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        setQuery(inputValue.toLowerCase())
+      }
+    },
+    onIsOpenChange: ({isOpen}) => {
+      if (!isOpen) {
+        setQuery('')
+      }
+    },
   })
 
   return (

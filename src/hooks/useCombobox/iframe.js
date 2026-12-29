@@ -19,8 +19,16 @@ function DropdownCombobox({environment}) {
     items: inputItems,
     itemToString: bookToString,
     environment,
-    onInputValueChange: ({inputValue}) => {
-      setInputItems(filterBooks(inputValue))
+    onInputValueChange: ({inputValue, type}) => {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        setInputItems(filterBooks(inputValue))
+      }
+    },
+    onIsOpenChange: ({isOpen}) => {
+      if (!isOpen) {
+        setInputItems(books)
+      }
     },
   })
   return (
